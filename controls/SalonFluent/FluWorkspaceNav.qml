@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import FluentUI
 
@@ -13,6 +13,9 @@ import FluentUI
 // ============================================================================
 Item {
     id: root
+
+    implicitWidth: 760
+    implicitHeight: 380
 
     property var initialNotes: [
         { title: "今日工作清单", content: "1. 上午 10:00 评审新版通讯录交互稿\n2. 中午帮行政确认下午茶点心清单\n3. 下班前整理本周项目周报并发邮件" },

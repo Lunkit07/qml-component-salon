@@ -9,6 +9,9 @@ import QtQuick3D.Helpers
 Rectangle {
     id: root
 
+    implicitWidth: 520
+    implicitHeight: 400
+
     property string shape: "sphere"         // "sphere" | "cube" | "cylinder" | "cone"
     property color modelColor: "#fbbf24"
     property real metalness: 0.92           // 0.0 ~ 1.0

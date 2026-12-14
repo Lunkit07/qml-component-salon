@@ -19,11 +19,11 @@ ControlShowcase {
     ]
 
     codeExample: `import QtQuick
-import SalonQt
+import SalonQt   // 若单文件复制 CsTreeView.qml 到同目录，删掉本行即可
 
 CsTreeView {
     id: orgTree
-    anchors.fill: parent
+    width: 680; height: 420   // 若作为子组件铺满父容器，可改为 anchors.fill: parent
     checkable: true
     showLines: true
 

@@ -22,11 +22,11 @@ ControlShowcase {
 
     codeExample: `import QtQuick
 import FluentUI
-import SalonFluent   // 引入封装好的 Fluent 反馈交互中心
+import SalonFluent   // 前置条件：CMake 链接 SalonFluentplugin，main.cpp 使用 QApplication + Basic 风格（外层窗口建议用 ApplicationWindow）
 
 FluFeedbackCenter {
     id: feedback
-    anchors.fill: parent
+    width: 820; height: 430   // 若作为子组件铺满父容器，可改为 anchors.fill: parent
     toastMessage: "恭喜，您的订单已支付成功！"
     unreadCount: 5
 

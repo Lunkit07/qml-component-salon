@@ -21,7 +21,7 @@ ControlShowcase {
     ]
 
     codeExample: `import QtQuick
-import SalonFluent   // 引入封装好的 Fluent 个人资料表单组件
+import SalonFluent   // 前置条件：CMake 链接 SalonFluentplugin，main.cpp 使用 QApplication + Basic 风格
 
 FluProfileForm {
     id: profileForm

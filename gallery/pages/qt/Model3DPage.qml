@@ -18,18 +18,34 @@ ControlShowcase {
         "【实时光影滑块精调】切换圆球/立方体/圆柱/圆锥几何造型，拖动『金属度 / 粗糙度 / 灯光亮度』滑块或更换摄影棚背景色，模型表面反光效果即刻响应。"
     ]
 
-    codeExample: `import QtQuick
-import SalonQt
+    hasSpecialPrerequisite: true
+    integrationBadge: "⚠ 必看前置条件：需在 Qt 中安装并部署 Qt Quick 3D 模块"
+    prerequisites: [
+        "【硬性要求 · 安装并链接 Qt6::Quick3D】本控件内部使用 import QtQuick3D 与 import QtQuick3D.Helpers（OrbitCameraController / ProceduralSkyTextureData），需在 Qt 安装器中勾选 Qt Quick 3D 模块，并在 CMake 中链接 Qt6::Quick3D（windeployqt 打包时需确保扫描包含该控件的 QML 目录）。",
+        "【无特殊 main.cpp 限制】默认 QGuiApplication / QApplication 及 Windows 默认 D3D11 或 OpenGL 渲染后端均可直接运行，无需额外 C++ 初始化代码。",
+        "【支持单文件复制 / QML_IMPORT_PATH / CMake】既可整模块 import SalonQt，也可单独复制 controls/SalonQt/CsModel3DViewer.qml 到你工程的 QML 同级目录（去掉 import SalonQt）直接使用。"
+    ]
+    hostSetupCode: `# --- 1. CMakeLists.txt ---
+find_package(Qt6 6.6 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Quick3D)
+add_subdirectory(3rdparty/qml-component-salon)
+target_link_libraries(YourApp PRIVATE SalonQtplugin Qt6::Quick3D)
 
+# --- 2. 若用 qml.exe 免编译直接预览（前提：本机 Qt 已安装 Qt Quick 3D） ---
+# qml.exe -I "<qml-component-salon>/install/ninja-release/qml" YourModel3DPage.qml`
+
+    codeExample: `import QtQuick
+import SalonQt   // 若仅单文件复制 CsModel3DViewer.qml 到同目录，删掉本行即可
+
+// ⚠ 前置提醒：本机 Qt 需安装 Qt Quick 3D 模块，CMake 工程需链接 Qt6::Quick3D
 CsModel3DViewer {
     id: viewer3D
-    width: 520; height: 420
-    shape: "sphere"          // "sphere" | "cube" | "cylinder" | "cone"
-    modelColor: "#fbbf24"    // 24K 黄金基色
-    metalness: 0.95          // 金属度 0~1
-    roughness: 0.14          // 粗糙度 0~1（越小越像镜面）
-    lightIntensity: 1.25     // 展台灯光强度
-    autoRotate: true         // 自动匀速旋转展示
+    width: 520; height: 420   // 若作为子组件铺满父容器，可改为 anchors.fill: parent
+    shape: "sphere"           // "sphere" | "cube" | "cylinder" | "cone"
+    modelColor: "#fbbf24"     // 24K 黄金基色
+    metalness: 0.95           // 金属度 0~1
+    roughness: 0.14           // 粗糙度 0~1（越小越像镜面）
+    lightIntensity: 1.25      // 展台灯光强度
+    autoRotate: true          // 自动匀速旋转展示
     backgroundColor: "#0f172a"
 }`
 

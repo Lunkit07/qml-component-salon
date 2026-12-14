@@ -20,9 +20,10 @@ ControlShowcase {
 
     codeExample: `import QtQuick
 import QtQuick.Layouts
-import SalonQt
+import SalonQt   // 若单文件复制 CsStyledButton.qml / CsOptionGroup.qml 到同目录，删掉本行即可
 
 ColumnLayout {
+    width: 520
     spacing: 16
 
     // 1. 长按 1.2 秒防误触危险操作按钮

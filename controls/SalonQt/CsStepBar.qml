@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 
 // ============================================================================
 // CsStepBar —— 横向流程步骤条控件（所属模块：SalonQt）

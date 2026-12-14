@@ -18,13 +18,42 @@ ControlShowcase {
         "【一键切换 3D 山峰波浪曲面】点击右上角『⛰ 3D 山峰曲面模式』即可把同一组门店季度销量渲染成平滑彩色等高曲面，此时拖动销量滑块同样能实时抬升对应山峰。"
     ]
 
-    codeExample: `import QtQuick
-import SalonQt
+    hasSpecialPrerequisite: true
+    integrationBadge: "⚠ 必看前置条件：需安装 Qt DataVisualization 且强制开启 OpenGL 渲染后端"
+    prerequisites: [
+        "【硬性要求 1 · 必须在创建窗口前开启 OpenGL 渲染后端】Qt 6 在 Windows 下默认使用 Direct3D 11，而 Qt 6.6 的 Bars3D / Surface3D 强制依赖 OpenGL！宿主 main.cpp 必须调用 QQuickWindow::setGraphicsApi(QSGRendererInterface::OpenGL);（或设置环境变量 QSG_RHI_BACKEND=opengl），否则运行时会直接崩溃。",
+        "【硬性要求 2 · 安装并链接 Qt6::DataVisualization】需在 Qt 安装器勾选 Qt Data Visualization 扩展模块，CMake 中 find_package(Qt6 REQUIRED COMPONENTS DataVisualization) 并链接 Qt6::DataVisualization。",
+        "【支持单文件复制 / QML_IMPORT_PATH / CMake】满足上述两条后，既可 import SalonQt，也可单独复制 controls/SalonQt/CsBars3DView.qml 到你工程的 QML 同级目录（去掉 import SalonQt）直接使用。"
+    ]
+    hostSetupCode: `# --- 1. CMakeLists.txt ---
+find_package(Qt6 6.6 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 DataVisualization)
+add_subdirectory(3rdparty/qml-component-salon)
+target_link_libraries(YourApp PRIVATE SalonQtplugin Qt6::DataVisualization)
 
+// --- 2. main.cpp（关键：必须在创建窗口前切换为 OpenGL 渲染后端！） ---
+#include <QGuiApplication>
+#include <QQmlApplicationEngine>
+#include <QQuickWindow>
+
+int main(int argc, char *argv[]) {
+    QQuickWindow::setGraphicsApi(QSGRendererInterface::OpenGL); // QtDataVisualization 必配
+    QGuiApplication app(argc, argv);
+    QQmlApplicationEngine engine;
+    engine.loadFromModule("YourModule", "Main");
+    return app.exec();
+}
+
+# --- 3. 若用 qml.exe 免编译直接预览（PowerShell） ---
+# $env:QSG_RHI_BACKEND="opengl"; qml.exe -I "<qml-component-salon>/install/ninja-release/qml" Your3DPage.qml`
+
+    codeExample: `import QtQuick
+import SalonQt   // 若仅单文件复制 CsBars3DView.qml 到同目录，删掉本行即可
+
+// ⚠ 前置提醒：main.cpp 必须调用 QQuickWindow::setGraphicsApi(QSGRendererInterface::OpenGL)（或设环境变量 QSG_RHI_BACKEND=opengl）
 CsBars3DView {
     id: sales3D
-    width: 680; height: 420
-    viewMode: "bars"   // "bars"（立体柱状图）或 "surface"（3D 山峰波浪曲面）
+    width: 680; height: 420   // 若作为子组件铺满父容器，可改为 anchors.fill: parent
+    viewMode: "bars"          // "bars"（立体柱状图）或 "surface"（3D 山峰波浪曲面）
     valueUnit: "万元"
     rowLabels: ["北京", "上海", "广州", "深圳"]
     columnLabels: ["第1季度", "第2季度", "第3季度", "第4季度"]

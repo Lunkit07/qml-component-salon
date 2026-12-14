@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
 // ============================================================================
@@ -8,6 +8,9 @@ import QtQuick.Layouts
 // ============================================================================
 Rectangle {
     id: root
+
+    implicitWidth: 780
+    implicitHeight: 360
 
     property bool threeColumns: true
     property real leftRatio: 0.21

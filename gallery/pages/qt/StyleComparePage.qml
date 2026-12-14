@@ -18,12 +18,29 @@ ControlShowcase {
         "【亮暗色底色与禁用态对比】切换右上角『暗色预览底板』与『启用全部控件』开关，可直观评估不同皮肤在深色模式（如 Material.Dark / Universal.Dark）及禁用置灰状态下的视觉表现。"
     ]
 
-    codeExample: `import QtQuick
-import SalonQt
+    hasSpecialPrerequisite: true
+    integrationBadge: "⚠ 多文件组合控件：单拷 .qml 时需连同 6 张 CsStyle*Card.qml 子文件一起复制"
+    sourceFiles: [
+        "controls/SalonQt/CsStyleCompareBoard.qml",
+        "controls/SalonQt/CsStyleBasicCard.qml",
+        "controls/SalonQt/CsStyleFusionCard.qml",
+        "controls/SalonQt/CsStyleMaterialCard.qml",
+        "controls/SalonQt/CsStyleUniversalCard.qml",
+        "controls/SalonQt/CsStyleImagineCard.qml",
+        "controls/SalonQt/CsStyleWindowsCard.qml"
+    ]
+    prerequisites: [
+        "【若采用直接复制 .qml 文件方式】CsStyleCompareBoard 内部同时实例化了 6 套内置外观子卡片，因此必须将上方列出的全部 7 个 .qml 文件一起复制到你工程的同一 QML 目录下（若只单独使用某一种风格卡片，如 CsStyleMaterialCard，则只复制该单个文件即可）。",
+        "【若采用 CMake SalonQtplugin 或 QML_IMPORT_PATH 整模块 import SalonQt】模块内已打包全部 7 个组件，直接 import SalonQt 即可一行代码使用，无任何额外 C++ 配置要求。",
+        "【打包部署提示】windeployqt 扫描包含该控件的 QML 目录时，会自动部署 QtQuick/Controls 下的 Basic、Fusion、Material、Universal、Imagine、Windows 六套官方样式插件。"
+    ]
 
-// 一行代码嵌入 3×2 六大内置外观实时对比看板（也可单独引入 CsStyleMaterialCard 等单卡）
+    codeExample: `import QtQuick
+import SalonQt   // 若复制上方全部 7 个 .qml 到同目录使用，删掉本行即可
+
+// 一行代码嵌入 3×2 六大内置外观实时对比看板（也可单独使用 CsStyleMaterialCard 等单卡）
 CsStyleCompareBoard {
-    anchors.fill: parent
+    width: 880; height: 530   // 若作为子组件铺满父容器，可改为 anchors.fill: parent
     sampleText: "你好，Qt 6 六种内置外观！"
     progressValue: 0.64
     controlsEnabled: true

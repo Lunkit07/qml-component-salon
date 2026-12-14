@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import FluentUI
 
@@ -12,6 +12,9 @@ import FluentUI
 // ============================================================================
 Item {
     id: root
+
+    implicitWidth: 760
+    implicitHeight: 400
 
     // 列定义：[{ title: "书名", key: "name", width: 180, readOnly: false, type: "text"|"tag"|"progress" }]
     property var columns: []

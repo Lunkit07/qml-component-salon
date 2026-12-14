@@ -21,11 +21,11 @@ ControlShowcase {
     ]
 
     codeExample: `import QtQuick
-import SalonFluent
+import SalonFluent   // 前置条件：CMake 链接 SalonFluentplugin，main.cpp 使用 QApplication + Basic 风格
 
 FluLiveMonitor {
     id: perfMonitor
-    anchors.fill: parent
+    width: 760; height: 360   // 若作为子组件铺满父容器，可改为 anchors.fill: parent
     running: true
     refreshInterval: 80       // 采样刷新周期（毫秒）
     timeWindowSeconds: 20     // 横轴滚动时间窗口（秒）

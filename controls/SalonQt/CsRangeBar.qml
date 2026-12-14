@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 
 // ============================================================================
 // CsRangeBar —— 带左右实时数值气泡的双滑块区间选择器（所属模块：SalonQt）

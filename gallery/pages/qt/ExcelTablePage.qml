@@ -20,11 +20,11 @@ ControlShowcase {
     ]
 
     codeExample: `import QtQuick
-import SalonQt   // 直接引入可复用控件模块
+import SalonQt   // 若单文件复制 CsExcelTable.qml 到同目录，删掉本行即可
 
 CsExcelTable {
     id: sheet
-    anchors.fill: parent
+    width: 820; height: 440   // 若作为子组件铺满父容器，可改为 anchors.fill: parent
     rows: 20
     columns: 8
 

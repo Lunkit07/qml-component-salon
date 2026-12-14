@@ -8,6 +8,9 @@ import QtDataVisualization
 Rectangle {
     id: root
 
+    implicitWidth: 640
+    implicitHeight: 400
+
     property string viewMode: "bars"    // "bars" | "surface"
     property var rowLabels: ["北京", "上海", "广州", "深圳"]
     property var columnLabels: ["第1季度", "第2季度", "第3季度", "第4季度"]

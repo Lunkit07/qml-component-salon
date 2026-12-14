@@ -18,13 +18,40 @@ ControlShowcase {
         "【动态追加新月份 & 点击交互】在新增栏填入『7月』与营收、利润点击『+ 新增月份』，图表横轴立刻扩展；用鼠标直接点击任意柱子或饼图扇区，扇区会弹出分离并在底部反馈具体数值。"
     ]
 
-    codeExample: `import QtQuick
-import SalonQt
+    hasSpecialPrerequisite: true
+    integrationBadge: "⚠ 必看前置条件：需链接 Qt6::Charts 且 main.cpp 必须使用 QApplication"
+    prerequisites: [
+        "【硬性要求 1 · main.cpp 必须使用 QApplication】Qt 6 的 QtCharts 底层基于 QGraphicsScene / QtWidgets，若使用 Qt Quick 新建工程模板默认的 QGuiApplication 会在创建图表时直接崩溃！请务必改为 #include <QApplication> 与 QApplication app(argc, argv);（若用命令行 qml.exe 预览，必须加上 --apptype widget 参数）。",
+        "【硬性要求 2 · CMake 链接与部署 Qt6::Charts】宿主工程需在 Qt 安装器中勾选 Qt Charts 模块，CMake 中执行 find_package(Qt6 REQUIRED COMPONENTS Widgets Charts) 并链接 Qt6::Widgets Qt6::Charts。",
+        "【支持单文件复制 / QML_IMPORT_PATH / CMake】满足上述两条后，既可整模块 import SalonQt，也可单独将 controls/SalonQt/CsChartView.qml 复制到你工程的 QML 同级目录（去掉 import SalonQt）直接使用。"
+    ]
+    hostSetupCode: `# --- 1. CMakeLists.txt ---
+find_package(Qt6 6.6 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 Charts)
+add_subdirectory(3rdparty/qml-component-salon)
+target_link_libraries(YourApp PRIVATE SalonQtplugin Qt6::Widgets Qt6::Charts)
 
+// --- 2. main.cpp（关键：必须使用 QApplication，不可用 QGuiApplication！） ---
+#include <QApplication>
+#include <QQmlApplicationEngine>
+
+int main(int argc, char *argv[]) {
+    QApplication app(argc, argv);   // QtCharts 强制依赖 QApplication
+    QQmlApplicationEngine engine;
+    engine.loadFromModule("YourModule", "Main");
+    return app.exec();
+}
+
+# --- 3. 若用 qml.exe 免编译直接预览 ---
+# qml.exe --apptype widget -I "<qml-component-salon>/install/ninja-release/qml" YourChartPage.qml`
+
+    codeExample: `import QtQuick
+import SalonQt   // 若仅单文件复制 CsChartView.qml 到同目录，删掉本行即可
+
+// ⚠ 前置提醒：宿主 main.cpp 必须使用 QApplication（或 qml.exe --apptype widget），并链接 Qt6::Charts
 CsChartView {
     id: revenueChart
-    width: 560; height: 360
-    chartType: "bar"    // 可随时改为 "line" | "area" | "pie"
+    width: 560; height: 360   // 若作为子组件铺满父容器，可改为 anchors.fill: parent
+    chartType: "bar"          // 可随时改为 "line" | "area" | "pie"
     chartTitle: "甜品店 1~6 月营收与利润对比 (单位：千元)"
     categories: ["1月", "2月", "3月", "4月", "5月", "6月"]
     series1Name: "门店营收"

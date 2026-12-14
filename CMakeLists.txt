@@ -41,8 +41,15 @@ set(FLUENTUI_BUILD_STATIC_LIB ON CACHE BOOL "Build FluentUI as static library" F
 set(FLUENTUI_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 find_package(QT NAMES Qt6 REQUIRED COMPONENTS Core)
 add_subdirectory(3rdparty/FluentUI/src EXCLUDE_FROM_ALL)
-if(MSVC AND TARGET fluentui)
-    target_compile_options(fluentui PRIVATE /W0)
+if(TARGET fluentui)
+    if(MSVC)
+        target_compile_options(fluentui PRIVATE /W0)
+    endif()
+    # 向链接 fluentui / SalonFluentplugin 的下游工程自动传递头文件目录与静态库宏
+    target_include_directories(fluentui PUBLIC
+        "${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/FluentUI/src"
+    )
+    target_compile_definitions(fluentui PUBLIC FLUENTUI_BUILD_STATIC_LIB)
 endif()
 
 # ============================================================
@@ -50,6 +57,20 @@ endif()
 # ============================================================
 add_subdirectory(controls/SalonQt)
 add_subdirectory(controls/SalonFluent)
+
+# 作为子目录被外部工程 add_subdirectory 引入时，自动将 QML 模块构建目录导出到父作用域 QML_IMPORT_PATH，
+# 使外部工程的 qt_add_qml_module / qmlimportscanner 与 IDE 代码补全无需额外手动配置 IMPORT_PATH。
+set(COMPONENT_SALON_QML_IMPORT_PATHS
+    "${CMAKE_BINARY_DIR}/qml"
+    "${PROJECT_BINARY_DIR}/3rdparty/FluentUI/src"
+)
+if(NOT PROJECT_IS_TOP_LEVEL)
+    set(_parent_qml_import_path ${QML_IMPORT_PATH})
+    list(APPEND _parent_qml_import_path ${COMPONENT_SALON_QML_IMPORT_PATHS})
+    list(REMOVE_DUPLICATES _parent_qml_import_path)
+    set(QML_IMPORT_PATH "${_parent_qml_import_path}" PARENT_SCOPE)
+    set(COMPONENT_SALON_QML_IMPORT_PATHS "${COMPONENT_SALON_QML_IMPORT_PATHS}" PARENT_SCOPE)
+endif()
 
 # ============================================================
 # 3. 控件沙龙演示程序（作为真实调用方通过 import SalonQt / SalonFluent 使用所有控件）

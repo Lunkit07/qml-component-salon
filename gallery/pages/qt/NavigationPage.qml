@@ -19,10 +19,10 @@ ControlShowcase {
 
     codeExample: `import QtQuick
 import QtQuick.Layouts
-import SalonQt
+import SalonQt   // 若单文件复制 CsSideNavView.qml / CsStepStack.qml 到同目录，删掉本行即可
 
 RowLayout {
-    anchors.fill: parent
+    width: 820; height: 420   // 若作为子组件铺满父容器，可改为 anchors.fill: parent
     spacing: 12
 
     // 1. 可折叠桌面侧边导航容器

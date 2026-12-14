@@ -21,11 +21,11 @@ ControlShowcase {
     ]
 
     codeExample: `import QtQuick
-import SalonFluent   // 直接引入封装好的 Fluent 表格模块
+import SalonFluent   // 前置条件：CMake 链接 SalonFluentplugin，main.cpp 使用 QApplication + Basic 风格
 
 FluSheetTable {
     id: bookTable
-    anchors.fill: parent
+    width: 820; height: 420   // 若作为子组件铺满父容器，可改为 anchors.fill: parent
     pageSize: 8
 
     // 1. 声明列（type 支持 "text" 普通可编辑列、"tag" 彩色状态列、"progress" 进度条列）

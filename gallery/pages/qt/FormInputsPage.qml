@@ -20,7 +20,7 @@ ControlShowcase {
 
     codeExample: `import QtQuick
 import QtQuick.Layouts
-import SalonQt
+import SalonQt   // 若单文件复制 CsLabeledInput.qml / CsRangeBar.qml 到同目录，删掉本行即可
 
 ColumnLayout {
     width: 340

@@ -22,13 +22,23 @@ qt_add_qml_module(SalonQt
     NO_LINT
 )
 
-target_link_libraries(SalonQt PRIVATE
+target_link_libraries(SalonQt PUBLIC
     Qt6::Core
     Qt6::Gui
     Qt6::Qml
     Qt6::Quick
     Qt6::QuickControls2
 )
+
+if(TARGET SalonQtplugin)
+    target_link_libraries(SalonQtplugin INTERFACE
+        Qt6::Core
+        Qt6::Gui
+        Qt6::Qml
+        Qt6::Quick
+        Qt6::QuickControls2
+    )
+endif()
 
 # 同时安装 qmldir / qmltypes 与原始 .qml 文件，支持其他项目直接通过 QML_IMPORT_PATH 引入
 install(DIRECTORY "${CMAKE_BINARY_DIR}/qml/SalonQt/"

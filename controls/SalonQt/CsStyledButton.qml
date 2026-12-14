@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 
 // ============================================================================
 // CsStyledButton —— 多主题按钮控件（所属模块：SalonQt）

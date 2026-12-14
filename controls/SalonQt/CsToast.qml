@@ -17,6 +17,8 @@ Item {
     property real _progress: 1.0
 
     z: 9999
+    implicitWidth: 320
+    implicitHeight: 44
     width: Math.min(parent ? Math.max(240, parent.width - 32) : 480,
                     Math.max(240, contentRow.implicitWidth + 36))
     height: 44

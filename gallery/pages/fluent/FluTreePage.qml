@@ -21,11 +21,11 @@ ControlShowcase {
     ]
 
     codeExample: `import QtQuick
-import SalonFluent   // 引入封装好的 Fluent 部门树模块
+import SalonFluent   // 前置条件：CMake 链接 SalonFluentplugin，main.cpp 使用 QApplication + Basic 风格
 
 FluOrgTree {
     id: orgTree
-    anchors.fill: parent
+    width: 760; height: 380   // 若作为子组件铺满父容器，可改为 anchors.fill: parent
     checkable: true
     showLine: true
 

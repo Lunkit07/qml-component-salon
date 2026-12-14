@@ -19,9 +19,10 @@ ControlShowcase {
 
     codeExample: `import QtQuick
 import QtQuick.Layouts
-import SalonQt
+import SalonQt   // 若单文件复制 CsStepBar.qml / CsRingProgress.qml 到同目录，删掉本行即可
 
 ColumnLayout {
+    width: 620
     spacing: 20
 
     // 1. 横向流程步骤条

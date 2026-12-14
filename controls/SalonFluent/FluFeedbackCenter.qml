@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import QtQuick.Window
 import FluentUI
@@ -13,6 +13,9 @@ import FluentUI
 // ============================================================================
 Item {
     id: feedbackRoot
+
+    implicitWidth: 780
+    implicitHeight: 420
 
     property string toastMessage: "恭喜，您的订单已支付成功！"
     property int unreadCount: 5

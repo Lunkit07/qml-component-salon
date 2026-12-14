@@ -22,10 +22,10 @@ ControlShowcase {
 
     codeExample: `import QtQuick
 import QtQuick.Layouts
-import SalonFluent
+import SalonFluent   // 前置条件：CMake 链接 SalonFluentplugin，main.cpp 使用 QApplication + Basic 风格
 
 RowLayout {
-    anchors.fill: parent
+    width: 860; height: 380   // 若作为子组件铺满父容器，可改为 anchors.fill: parent
     spacing: 12
 
     // 1. 单系列占比/对比图（支持 "doughnut" | "pie" | "bar" | "line" | "radar"）

@@ -19,11 +19,11 @@ ControlShowcase {
     ]
 
     codeExample: `import QtQuick
-import SalonQt
+import SalonQt   // 若单文件复制 CsDataTable.qml 到同目录，删掉本行即可
 
 CsDataTable {
     id: empTable
-    anchors.fill: parent
+    width: 780; height: 420   // 若作为子组件铺满父容器，可改为 anchors.fill: parent
     striped: true
     editable: true
 

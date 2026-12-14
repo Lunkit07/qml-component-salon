@@ -19,11 +19,11 @@ ControlShowcase {
     ]
 
     codeExample: `import QtQuick
-import SalonQt
+import SalonQt   // 若单文件复制 CsScheduleCalendar.qml 到同目录，删掉本行即可
 
 CsScheduleCalendar {
     id: calendar
-    anchors.fill: parent
+    width: 780; height: 420   // 若作为子组件铺满父容器，可改为 anchors.fill: parent
     year: 2026
     month: 12
     selectedDateStr: "2026-12-14"

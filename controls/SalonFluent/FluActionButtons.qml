@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import FluentUI
 
@@ -29,6 +29,7 @@ Item {
     property var checkedChannels: ["邮件通知", "微信通知"]
     property int priorityIndex: 1         // 0: 普通, 1: 重要, 2: 紧急
 
+    implicitWidth: 680
     implicitHeight: mainLayout.implicitHeight
 
     signal primaryClicked(string buttonText)

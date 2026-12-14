@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import FluentUI
 
@@ -12,6 +12,9 @@ import FluentUI
 // ============================================================================
 Item {
     id: root
+
+    implicitWidth: 520
+    implicitHeight: 380
 
     property string meetingTitle: "周五下午茶暨产品分享会"
     property string meetingRoom: "3 楼 · 阳光玻璃会议室"

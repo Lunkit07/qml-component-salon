@@ -8,6 +8,9 @@ import QtCharts
 Rectangle {
     id: root
 
+    implicitWidth: 560
+    implicitHeight: 360
+
     property string chartType: "bar"    // "bar" | "line" | "area" | "pie"
     property string chartTitle: ""
     property var categories: ["1月", "2月", "3月", "4月"]

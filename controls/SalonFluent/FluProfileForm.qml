@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import FluentUI
 
@@ -12,6 +12,9 @@ import FluentUI
 // ============================================================================
 Item {
     id: root
+
+    implicitWidth: 480
+    implicitHeight: 440
 
     property string userName: "林晓晨"
     property string passwordText: "Fluent@2026"

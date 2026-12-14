@@ -19,12 +19,12 @@ ControlShowcase {
     ]
 
     codeExample: `import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 import QtQuick.Layouts
-import SalonQt
+import SalonQt   // 若单文件复制 CsSplitWorkspace.qml / CsTagFlow.qml 到同目录，删掉本行即可
 
 ColumnLayout {
-    anchors.fill: parent
+    width: 820; height: 460   // 若作为子组件铺满父容器，可改为 anchors.fill: parent
     spacing: 12
 
     // 1. 可拖拽三栏工作区

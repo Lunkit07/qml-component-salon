@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import FluentUI
 
@@ -12,6 +12,9 @@ import FluentUI
 // ============================================================================
 Item {
     id: root
+
+    implicitWidth: 680
+    implicitHeight: 360
 
     // 简洁层级数据：[{ title: "公司总部", key: "hq", children: [{ title: "研发部", children: [...] }] }]
     property var treeData: []

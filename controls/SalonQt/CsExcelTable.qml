@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 
 // ============================================================================
 // CsExcelTable —— 纯 QML 实现的 Excel 电子表格控件（所属模块：SalonQt）
@@ -7,6 +7,9 @@ import QtQuick.Controls
 // ============================================================================
 FocusScope {
     id: table
+
+    implicitWidth: 760
+    implicitHeight: 420
 
     property int rows: 30
     property int columns: 12

@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 
 // ============================================================================
 // CsOptionGroup —— 胶囊单选 / 多选标签组控件（所属模块：SalonQt）

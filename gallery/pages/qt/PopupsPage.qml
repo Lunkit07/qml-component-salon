@@ -20,8 +20,8 @@ ControlShowcase {
     ]
 
     codeExample: `import QtQuick
-import QtQuick.Controls
-import SalonQt
+import QtQuick.Controls.Basic
+import SalonQt   // 若单文件复制 CsToast.qml / CsFormDialog.qml 到同目录，删掉本行即可
 
 Item {
     width: 600; height: 360

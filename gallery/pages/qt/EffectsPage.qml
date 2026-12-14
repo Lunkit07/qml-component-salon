@@ -20,7 +20,7 @@ ControlShowcase {
 
     codeExample: `import QtQuick
 import QtQuick.Layouts
-import SalonQt
+import SalonQt   // 若单文件复制 CsEffectCard.qml / CsConfettiBox.qml 到同目录，删掉本行即可
 
 RowLayout {
     width: 720; height: 320

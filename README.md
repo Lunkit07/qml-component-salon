@@ -11,7 +11,7 @@
 - [三、工程目录结构](#三工程目录结构)
 - [四、环境要求与技术栈](#四环境要求与技术栈)
 - [五、快速构建与运行](#五快速构建与运行)
-- [六、在其他 QML 项目中直接集成使用](#六在其他-qml-项目中直接集成使用)
+- [六、在其他 QML 项目中直接集成使用（零踩坑指南）](#六在其他-qml-项目中直接集成使用零踩坑指南)
 - [七、导出的可复用控件一览](#七导出的可复用控件一览)
 - [八、开源致谢与第三方许可证声明](#八开源致谢与第三方许可证声明)
 
@@ -152,78 +152,158 @@ cmake --install build-ninja/release
 
 ---
 
-## 六、在其他 QML 项目中直接集成使用
+## 六、在其他 QML 项目中直接集成使用（零踩坑指南）
 
 本仓库对外导出两个业务控件模块（以及底层 `FluentUI` 模块）：
 
-- **`import SalonQt`**：基于 Qt 6 官方原生模块封装的通用控件库。
-- **`import SalonFluent`**：基于开源 `FluentUI` 封装的现代 Fluent Design 风格业务控件库（同时也可 `import FluentUI` 直接使用底层原子组件）。
+- **`import SalonQt`**：基于 Qt 6 官方原生模块纯 QML 封装的通用控件库（内部已显式锁定 `QtQuick.Controls.Basic`，不受宿主默认外观风格影响）。
+- **`import SalonFluent`**：基于开源 `FluentUI`（C++ 静态库 + QML）封装的现代 Fluent Design 风格业务控件库（同时也可 `import FluentUI` 直接使用底层原子组件）。
 
-### 方式 A：作为 CMake 子目录引入（推荐）
+### 0. 三种集成方式适用范围速览
 
-当本仓库通过 `add_subdirectory` 被主项目引入时，`CMakeLists.txt` 会自动检测到 `PROJECT_IS_TOP_LEVEL=OFF`（对应选项 `COMPONENT_SALON_BUILD_GALLERY=OFF`），**仅构建控件库模块，不会编译演示主程序 `qml-component-salon.exe`**。
+| 集成方式 | `SalonQt`（22 个常规控件） | `SalonQt`（4 个特殊控件） | `SalonFluent`（全部 17 个控件） | 说明 |
+| --- | :---: | :---: | :---: | --- |
+| **方式 A：CMake `add_subdirectory`** | ✅ 直接可用 | ✅ 按需补充对应 Qt 模块与 `main.cpp` 配置 | ✅ **唯一推荐方式**（一行链接 `SalonFluentplugin`） | 自动传递静态插件、头文件与构建期 `QML_IMPORT_PATH` |
+| **方式 B：`QML_IMPORT_PATH` / `qml.exe -I`** | ✅ 免编译直接可用 | ✅ 需加对应启动参数（见下方表 6.4） | ❌ 不适用（`FluentUI` 默认静态编译，无独立 DLL 插件） | 直接复用 `install/ninja-release/qml/SalonQt` |
+| **方式 C：直接复制 `.qml` 源文件** | ✅ 单文件直拷即用 | ✅ `CsStyleCompareBoard` 需拷 7 个文件；图表/3D 需满足宿主配置 | ❌ 不适用（依赖 `FluentUI` C++ 注册类型） | 复制后删掉代码中的 `import SalonQt` 即可 |
 
-**1. 在主工程 `CMakeLists.txt` 中引入并链接：**
+---
+
+### 方式 A：作为 CMake 子目录引入（推荐 · 支持全部控件）
+
+当本仓库通过 `add_subdirectory` 被主项目引入时，`CMakeLists.txt` 会自动检测到 `PROJECT_IS_TOP_LEVEL=OFF`（即 `COMPONENT_SALON_BUILD_GALLERY=OFF`），**仅构建控件库模块，不会编译演示主程序 `qml-component-salon.exe`**，并自动将模块路径注入父工程 `QML_IMPORT_PATH`。
+
+**1. 主工程 `CMakeLists.txt` 完整最小模板：**
 
 ```cmake
-# 引入 qml-component-salon（例如放置在主工程 3rdparty/qml-component-salon 下）
+cmake_minimum_required(VERSION 3.21)
+project(YourApp LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+find_package(Qt6 6.6 REQUIRED COMPONENTS
+    Core Gui Widgets PrintSupport Qml Quick QuickControls2 Svg
+    # 若使用 SalonQt 中的 CsChartView / CsBars3DView / CsModel3DViewer，按需取消下方对应模块注释：
+    # Charts DataVisualization Quick3D
+)
+qt_standard_project_setup(REQUIRES 6.6)
+
+# 1) 引入 qml-component-salon（自动导出 QML_IMPORT_PATH 到当前作用域，必须放在 qt_add_qml_module 之前）
 add_subdirectory(3rdparty/qml-component-salon)
 
+qt_add_executable(YourApp src/main.cpp)
+qt_add_qml_module(YourApp
+    URI YourModule
+    VERSION 1.0
+    QML_FILES Main.qml
+)
+
+# 2) 按需链接控件模块（静态插件、头文件目录与 FLUENTUI_BUILD_STATIC_LIB 宏均自动传递）
 target_link_libraries(YourApp PRIVATE
-    # 1) 使用 import SalonQt 控件时链接：
-    SalonQtplugin
+    SalonQtplugin        # 使用 import SalonQt 控件时链接
+    SalonFluentplugin    # 使用 import SalonFluent / import FluentUI 控件时链接（已自动包含 fluentuiplugin）
 
-    # 2) 如需同时使用 import SalonFluent / import FluentUI，再链接以下两项：
-    SalonFluentplugin
-    fluentuiplugin
+    # 若使用了以下三个可视化/3D 控件，按需补充链接对应官方模块：
+    # Qt6::Widgets Qt6::Charts          # CsChartView 必配
+    # Qt6::DataVisualization            # CsBars3DView 必配
+    # Qt6::Quick3D                      # CsModel3DViewer 必配
 )
-
-# 若启用了 SalonFluent / FluentUI（默认静态库模式），建议补充头文件目录与静态库宏：
-target_include_directories(YourApp PRIVATE
-    "${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/qml-component-salon/3rdparty/FluentUI/src"
-)
-target_compile_definitions(YourApp PRIVATE FLUENTUI_BUILD_STATIC_LIB)
 ```
 
-**2. 若使用了 `SalonFluent` / `FluentUI`，在主工程 `main.cpp` 中注册静态插件：**
+**2. 主工程 `src/main.cpp` 零踩坑标准模板：**
 
 ```cpp
-#include <FluentUI.h>
-#include <QtQml/qqmlextensionplugin.h>
+#include <QApplication>          // 使用 SalonFluent 或 CsChartView 时必须用 QApplication（不可用 QGuiApplication！）
+#include <QQmlApplicationEngine>
+#include <QQuickStyle>
+#include <QQuickWindow>
 
-Q_IMPORT_QML_PLUGIN(FluentUIPlugin)
+int main(int argc, char *argv[])
+{
+    // [必配 1] 使用 SalonFluent / FluentUI 时必须设置为 Basic 风格，避免 Windows 原生风格报自定义背景警告
+    QQuickStyle::setStyle(QStringLiteral("Basic"));
 
-// 在创建 QQmlApplicationEngine 后调用一次：
-FluentUI::registerTypes(&engine);
-```
+    // [按需 2] 仅在使用 CsBars3DView（QtDataVisualization 3D 柱状/曲面图）时必须开启 OpenGL 后端
+    QQuickWindow::setGraphicsApi(QSGRendererInterface::OpenGL);
 
-**3. 在主工程任意 `.qml` 文件中直接 `import` 使用：**
-
-```qml
-import QtQuick
-import SalonQt
-
-CsExcelTable {
-    anchors.fill: parent
-    rows: 20
-    columns: 8
+    QApplication app(argc, argv);
+    QQmlApplicationEngine engine;
+    engine.loadFromModule("YourModule", "Main");
+    if (engine.rootObjects().isEmpty())
+        return -1;
+    return app.exec();
 }
 ```
 
-### 方式 B：通过 `QML_IMPORT_PATH` 直接加载已安装模块
+**3. 在主工程 `Main.qml` 中直接 `import` 使用（推荐使用 `ApplicationWindow` 作为根窗口以完整支持弹窗/抽屉遮罩）：**
 
-执行构建安装后，`install/ninja-release/qml/` 目录下会生成完整的 `SalonQt/`（安装阶段已自动转换为纯 QML 目录模块，无需重新编译 C++）与 `SalonFluent/`：
+```qml
+import QtQuick
+import QtQuick.Controls.Basic
+import SalonQt
+import SalonFluent
+
+ApplicationWindow {
+    width: 960
+    height: 600
+    visible: true
+
+    CsExcelTable {
+        anchors.fill: parent
+        rows: 20
+        columns: 8
+    }
+}
+```
+
+---
+
+### 方式 B：通过 `QML_IMPORT_PATH` 免编译加载（适用于 `SalonQt` 模块）
+
+执行一次本项目构建安装后，`install/ninja-release/qml/SalonQt/` 已自动转换为纯 QML 目录模块，外部项目无需编译本仓库 C++ 代码即可加载：
 
 ```cpp
 // C++ 宿主程序中添加 QML 模块搜索路径
 engine.addImportPath("D:/code/demo/qml-component-salon/install/ninja-release/qml");
 ```
 
-也可在命令行直接使用 Qt 自带的 `qml.exe` 预览调用 `SalonQt` 控件：
+也可在命令行直接使用 Qt 自带的 `qml.exe` 运行任意复制出的 `SalonQt` 示例代码（所有演示页示例代码均已预设默认宽高，保存为独立 `.qml` 文件即可直接预览）：
 
 ```powershell
+# 1) 预览常规 SalonQt 控件（以及已安装 Quick3D 时的 CsModel3DViewer）：
 E:\soft\QtCreator\6.6.2\msvc2019_64\bin\qml.exe -I D:\code\demo\qml-component-salon\install\ninja-release\qml YourPage.qml
+
+# 2) 预览 CsChartView（必须加 --apptype widget 启用 QApplication）：
+E:\soft\QtCreator\6.6.2\msvc2019_64\bin\qml.exe --apptype widget -I D:\code\demo\qml-component-salon\install\ninja-release\qml YourChartPage.qml
+
+# 3) 预览 CsBars3DView（必须设 QSG_RHI_BACKEND=opengl 启用 OpenGL 渲染）：
+$env:QSG_RHI_BACKEND = "opengl"
+E:\soft\QtCreator\6.6.2\msvc2019_64\bin\qml.exe -I D:\code\demo\qml-component-salon\install\ninja-release\qml Your3DPage.qml
 ```
+
+---
+
+### 方式 C：直接复制 `.qml` 源文件到外部工程（适用于 `SalonQt` 模块）
+
+如果你只想取用 `SalonQt` 中的某几个控件、不想引入整个仓库：
+1. 从 `controls/SalonQt/` 下复制对应控件的 `.qml` 文件到你项目的 QML 同级目录（每个控件演示页的**“二、工程接入方式与必看前置条件”**卡片中均列出了精确的源文件路径）。
+2. 将演示页复制出的 QML 示例代码顶部的 `import SalonQt` 一行删掉即可直接运行。
+3. **唯一多文件例外**：复制 `CsStyleCompareBoard.qml` 时，需将同目录下的 6 张子风格卡片（`CsStyleBasicCard.qml`、`CsStyleFusionCard.qml`、`CsStyleMaterialCard.qml`、`CsStyleUniversalCard.qml`、`CsStyleImagineCard.qml`、`CsStyleWindowsCard.qml`）共 **7 个文件**一起复制到同一目录。
+
+---
+
+### 特殊控件硬性前置条件速查表（避坑必看）
+
+除下表列出的特殊项外，`SalonQt` 其余 **22 个常规业务控件**均无任何特殊 `main.cpp` 或扩展模块要求，三种方式均可零配置即插即用：
+
+| 控件 / 模块 | 硬性前置条件 | 未满足时的现象 | 解决方案 |
+| --- | --- | --- | --- |
+| **`CsChartView`** (`SalonQt`) | ① 链接 `Qt6::Widgets` `Qt6::Charts`<br>② `main.cpp` 必须用 **`QApplication`** | 使用默认 `QGuiApplication` 时创建图表直接崩溃 | `main.cpp` 改用 `QApplication`；`qml.exe` 加 `--apptype widget` |
+| **`CsBars3DView`** (`SalonQt`) | ① 安装并链接 `Qt6::DataVisualization`<br>② 窗口创建前强制开启 **OpenGL** | Windows 默认 D3D11 后端下直接崩溃或黑屏 | `QQuickWindow::setGraphicsApi(QSGRendererInterface::OpenGL)` 或 `QSG_RHI_BACKEND=opengl` |
+| **`CsModel3DViewer`** (`SalonQt`) | 安装并链接/部署 **`Qt6::Quick3D`** | 报 `module "QtQuick3D" is not installed` | Qt 安装器勾选 `Qt Quick 3D`，打包时由 `windeployqt` 扫描部署 |
+| **`CsStyleCompareBoard`** (`SalonQt`) | 单拷 `.qml` 时需连同 **6 个 `CsStyle*Card.qml`** 共 7 个文件一起复制 | 只拷单文件报 `CsStyleBasicCard is not a type` | 拷齐 7 个文件，或整模块 `import SalonQt` |
+| **`Flu*` 全部 17 个控件** (`SalonFluent`) | ① CMake 链接 **`SalonFluentplugin`**<br>② `main.cpp` 用 **`QApplication`** + **`QQuickStyle::setStyle("Basic")`** | 单拷 `.qml` 或 `qml.exe` 报 `FluentUI is not installed`；未设 `Basic` 报原生样式自定义警告 | 按上方**方式 A** CMake 模板接入 |
 
 ---
 
@@ -244,14 +324,14 @@ E:\soft\QtCreator\6.6.2\msvc2019_64\bin\qml.exe -I D:\code\demo\qml-component-sa
 | **容器 / 导航** | `CsSideNavView` / `CsStepStack` | 可折叠左侧图标导航栏（支持动态增删菜单）与分步引导平滑转场向导栈容器 | `gallery/pages/qt/NavigationPage.qml` |
 | **容器 / 导航** | `CsToast` / `CsFormDialog` | 顶部自动消失轻提示消息条与通用表单输入模态对话框 | `gallery/pages/qt/PopupsPage.qml` |
 | **容器 / 导航** | `CsSplitWorkspace` / `CsTagFlow` | 三栏可拖拽调宽分割工作区容器与可动态增删的流式自动换行标签云 | `gallery/pages/qt/LayoutsPage.qml` |
-| **图表 / 可视化** | `CsChartView` | 2D 统计图表（柱状图 / 折线图 / 面积图 / 饼图一键切换，支持动态改值与追加分类） | `gallery/pages/qt/ChartsPage.qml` |
-| **图表 / 可视化** | `CsBars3DView` | 3D 立体柱状图与 3D 曲面图（支持鼠标 360° 旋转缩放与实时修改三维数据点） | `gallery/pages/qt/DataVis3DPage.qml` |
-| **图表 / 可视化** | `CsModel3DViewer` | 3D 几何体与 PBR 金属/粗糙度材质灯光交互预览台 | `gallery/pages/qt/Model3DPage.qml` |
+| **图表 / 可视化** | `CsChartView` | 2D 统计图表（柱状图 / 折线图 / 面积图 / 饼图一键切换）**【需 `QApplication` + `Qt6::Charts`】** | `gallery/pages/qt/ChartsPage.qml` |
+| **图表 / 可视化** | `CsBars3DView` | 3D 立体柱状图与 3D 曲面图（360° 旋转缩放与实时改数）**【需 `OpenGL` + `Qt6::DataVisualization`】** | `gallery/pages/qt/DataVis3DPage.qml` |
+| **图表 / 可视化** | `CsModel3DViewer` | 3D 几何体与 PBR 金属/粗糙度材质灯光交互预览台 **【需 `Qt6::Quick3D`】** | `gallery/pages/qt/Model3DPage.qml` |
 | **图表 / 可视化** | `CsSpeedGauge` / `CsSketchPad` | 平滑摆针圆弧仪表盘（超限变红预警）与支持多色画笔、逐笔撤销的电子手写签名画板 | `gallery/pages/qt/GaugeSketchPage.qml` |
 | **效果 / 风格** | `CsEffectCard` / `CsConfettiBox` | 实时阴影/毛玻璃模糊/色调滤镜特效卡片与庆祝彩纸粒子发射盒 | `gallery/pages/qt/EffectsPage.qml` |
-| **效果 / 风格** | `CsStyleCompareBoard` | `Basic` / `Fusion` / `Material` / `Universal` / `Imagine` / `Windows` 六套内置控件风格同屏对比看板（含 `CsStyle*Card` 子组件） | `gallery/pages/qt/StyleComparePage.qml` |
+| **效果 / 风格** | `CsStyleCompareBoard` | `Basic` / `Fusion` / `Material` / `Universal` / `Imagine` / `Windows` 六套内置控件风格同屏对比看板 **【单拷需含 6 个 `CsStyle*Card.qml`】** | `gallery/pages/qt/StyleComparePage.qml` |
 
-### 2. `import SalonFluent` 模块（`controls/SalonFluent/`，基于开源 FluentUI 封装）
+### 2. `import SalonFluent` 模块（`controls/SalonFluent/`，需 CMake 链接 `SalonFluentplugin` + `QApplication` + `Basic` 风格）
 
 | 分类 | 控件名称 | 核心功能说明 | 对应交互演示与文档页 |
 | --- | --- | --- | --- |

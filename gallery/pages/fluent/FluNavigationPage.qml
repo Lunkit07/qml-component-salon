@@ -21,11 +21,11 @@ ControlShowcase {
     ]
 
     codeExample: `import QtQuick
-import SalonFluent   // 引入封装好的 Fluent 多标签与面包屑工作区组件
+import SalonFluent   // 前置条件：CMake 链接 SalonFluentplugin，main.cpp 使用 QApplication + Basic 风格
 
 FluWorkspaceNav {
     id: workspace
-    anchors.fill: parent
+    width: 800; height: 400   // 若作为子组件铺满父容器，可改为 anchors.fill: parent
 
     // 1. 预设多标签便签内容
     initialNotes: [
