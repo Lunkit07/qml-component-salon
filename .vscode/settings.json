@@ -1,0 +1,24 @@
+{
+  "C_Cpp.intelliSenseEngine": "disabled",
+  "clangd.path": "E:\\soft\\QtCreator\\Tools\\QtCreator\\bin\\clang\\bin\\clangd.exe",
+  "clangd.arguments": [
+    "--compile-commands-dir=build-ninja/release",
+    "--background-index",
+    "--header-insertion=never",
+    "--completion-style=detailed",
+    "--pch-storage=memory"
+  ],
+  "files.associations": {
+    "*.qml": "qml",
+    "*.qrc": "xml",
+    "*.ui": "xml"
+  },
+  "qt-qml.qmlls.useQmlImportPathEnvVar": false,
+  "cmake.configureOnOpen": false,
+  "cmake.cmakePath": "E:/soft/QtCreator/Tools/CMake_64/bin/cmake.exe",
+  "search.exclude": {
+    "build-ninja": true,
+    "install": true,
+    "3rdparty": true
+  }
+}

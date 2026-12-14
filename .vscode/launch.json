@@ -1,0 +1,28 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "qml-component-salon (Release)",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/install/ninja-release/bin/qml-component-salon.exe",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}/install/ninja-release/bin",
+            "environment": [],
+            "console": "internalConsole",
+            "preLaunchTask": "构建: 增量构建 (Release)"
+        },
+        {
+            "name": "qml-component-salon (Release, 不重新构建)",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/install/ninja-release/bin/qml-component-salon.exe",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}/install/ninja-release/bin",
+            "environment": [],
+            "console": "internalConsole"
+        }
+    ]
+}

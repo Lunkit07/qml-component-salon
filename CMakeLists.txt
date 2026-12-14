@@ -1,0 +1,111 @@
+cmake_minimum_required(VERSION 3.21)
+
+project(qml-component-salon VERSION 1.0.0 LANGUAGES C CXX)
+
+# ============================================================
+# qml-component-salon —— 可直接 import 复用的 QML 控件库 + 交互演示沙龙
+#
+# 对外提供两个标准 QML 模块（其他项目可通过 add_subdirectory 或 QML_IMPORT_PATH 直接引入）：
+#   1. import SalonQt       —— 基于 Qt 自带能力封装的通用业务控件库
+#   2. import SalonFluent   —— 基于开源 FluentUI 封装的现代风格控件库（同时提供 import FluentUI）
+#
+# 环境与 TimesAiWorkbench 一致：Qt 6.6.2 msvc2019_64 / VS2019 / Ninja
+# ============================================================
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+if(MSVC)
+    add_compile_options(/FS /utf-8)
+endif()
+
+option(COMPONENT_SALON_BUILD_GALLERY "Build qml-component-salon interactive showcase app" ${PROJECT_IS_TOP_LEVEL})
+
+if(PROJECT_IS_TOP_LEVEL)
+    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
+endif()
+
+find_package(Qt6 6.6 REQUIRED COMPONENTS
+    Core Gui Widgets Qml Quick QuickControls2 Svg PrintSupport
+)
+qt_standard_project_setup(REQUIRES 6.6)
+qt_policy(SET QTP0001 NEW)
+
+# ============================================================
+# 1. 开源基础库 FluentUI（MIT, URI: FluentUI）
+# ============================================================
+set(FLUENTUI_BUILD_STATIC_LIB ON CACHE BOOL "Build FluentUI as static library" FORCE)
+set(FLUENTUI_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+find_package(QT NAMES Qt6 REQUIRED COMPONENTS Core)
+add_subdirectory(3rdparty/FluentUI/src EXCLUDE_FROM_ALL)
+if(MSVC AND TARGET fluentui)
+    target_compile_options(fluentui PRIVATE /W0)
+endif()
+
+# ============================================================
+# 2. 可复用控件库模块：SalonQt 与 SalonFluent
+# ============================================================
+add_subdirectory(controls/SalonQt)
+add_subdirectory(controls/SalonFluent)
+
+# ============================================================
+# 3. 控件沙龙演示程序（作为真实调用方通过 import SalonQt / SalonFluent 使用所有控件）
+# ============================================================
+if(COMPONENT_SALON_BUILD_GALLERY)
+    find_package(Qt6 6.6 REQUIRED COMPONENTS Charts DataVisualization Quick3D)
+
+    qt_add_executable(ComponentSalon WIN32
+        src/main.cpp
+    )
+    set_target_properties(ComponentSalon PROPERTIES
+        OUTPUT_NAME "qml-component-salon"
+    )
+
+    file(GLOB_RECURSE GALLERY_QML_FILES CONFIGURE_DEPENDS
+        RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/gallery/*.qml"
+        "${CMAKE_CURRENT_SOURCE_DIR}/gallery/*.js"
+    )
+
+    qt_add_qml_module(ComponentSalon
+        URI ComponentSalon
+        VERSION 1.0
+        QML_FILES ${GALLERY_QML_FILES}
+        IMPORT_PATH
+            "${CMAKE_BINARY_DIR}/qml"
+            "${CMAKE_BINARY_DIR}/3rdparty/FluentUI/src"
+        NO_LINT
+    )
+
+    target_include_directories(ComponentSalon PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/FluentUI/src"
+    )
+
+    target_link_libraries(ComponentSalon PRIVATE
+        Qt6::Core
+        Qt6::Gui
+        Qt6::Widgets
+        Qt6::Qml
+        Qt6::Quick
+        Qt6::QuickControls2
+        Qt6::Svg
+        Qt6::Charts
+        Qt6::DataVisualization
+        Qt6::Quick3D
+        SalonQtplugin
+        SalonFluentplugin
+        fluentuiplugin
+    )
+
+    target_compile_definitions(ComponentSalon PRIVATE
+        QT_MESSAGELOGCONTEXT
+        FLUENTUI_BUILD_STATIC_LIB
+    )
+
+    install(TARGETS ComponentSalon
+        RUNTIME DESTINATION bin
+    )
+endif()

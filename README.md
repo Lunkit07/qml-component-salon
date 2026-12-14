@@ -1,0 +1,326 @@
+# qml-component-salon
+
+**QML 可复用业务控件库与交互式演示沙龙** —— 将 **Qt 6 原生控件能力** 与 **开源 [FluentUI](https://github.com/zhuzichu520/FluentUI)（Fluent Design 风格）** 封装为业务工程可直接 `import` 复用的标准 QML 模块，并提供配套的可视化交互沙龙程序（集 **实时可编辑交互试用 + 操作指南 + 一键复制调用代码 + API 参数速查表** 于一体）。
+
+---
+
+## 目录
+
+- [一、核心特性](#一核心特性)
+- [二、界面与控件效果预览](#二界面与控件效果预览)
+- [三、工程目录结构](#三工程目录结构)
+- [四、环境要求与技术栈](#四环境要求与技术栈)
+- [五、快速构建与运行](#五快速构建与运行)
+- [六、在其他 QML 项目中直接集成使用](#六在其他-qml-项目中直接集成使用)
+- [七、导出的可复用控件一览](#七导出的可复用控件一览)
+- [八、开源致谢与第三方许可证声明](#八开源致谢与第三方许可证声明)
+
+---
+
+## 一、核心特性
+
+- **控件库与演示程序彻底解耦**：`controls/` 下封装独立标准 QML 模块，`gallery/` 作为真实调用方通过 `import SalonQt` 与 `import SalonFluent` 加载所有控件；被其他 CMake 工程作为子目录引入时自动只编译控件库，不编译演示主程序。
+- **双轨模块按需选用**：
+  - **`import SalonQt`**：基于 Qt 6 官方模块纯 QML 封装的通用业务控件库（零第三方依赖），涵盖 Excel 电子表格、可编辑数据表、三态树、日程月历、2D/3D 图表、3D 材质预览、仪表盘、手写画板及六套内置风格同屏对比等。
+  - **`import SalonFluent`**：基于开源 **FluentUI** 封装的现代 Fluent Design 业务复合控件库（同时支持直接 `import FluentUI` 调用底层原子组件），涵盖分页数据表、多列组织树、动态多标签页、聚光灯新手引导、瀑布流、Chart.js 动态图表、高频实时监控曲线、二维码/验证码/水印及全局亮暗换肤等。
+- **所见即所得的交互式文档**：演示沙龙中的每一页均统一采用 `ControlShowcase` 容器，支持在界面上直接增删改数据进行实时交互、查看底部信号事件反馈、一键复制最小可用 QML 调用代码及查阅公开属性/方法/信号表。
+- **开箱即用的构建与自动化支持**：内置 VSCode 全量/增量构建、自动 `windeployqt` 依赖打包与一键调试配置，主程序支持命令行直达指定页面、自动截图与定时退出。
+
+---
+
+## 二、界面与控件效果预览
+
+### 双模块核心表格控件对比（`SalonQt` vs `SalonFluent`）
+
+| `SalonQt` · Excel 电子表格控件 (`CsExcelTable`) | `SalonFluent` · Fluent 可编辑高级数据表 (`FluSheetTable`) |
+| :---: | :---: |
+| ![CsExcelTable 电子表格控件](docs/screenshots/qt-excel-table.png) | ![FluSheetTable Fluent 数据表控件](docs/screenshots/fluent-sheet-table.png) |
+
+### `import SalonQt` —— Qt 官方原生扩展控件精选
+
+| 2D 统计图表 (`CsChartView`) | 3D 立体柱状与曲面图 (`CsBars3DView`) |
+| :---: | :---: |
+| ![CsChartView 2D 统计图表](docs/screenshots/qt-2d-charts.png) | ![CsBars3DView 3D 柱状图](docs/screenshots/qt-3d-datavis.png) |
+| **3D PBR 材质与光影预览台 (`CsModel3DViewer`)** | **Qt 6 六套内置控件风格同屏对比 (`CsStyleCompareBoard`)** |
+| ![CsModel3DViewer 3D 材质预览](docs/screenshots/qt-3d-model.png) | ![CsStyleCompareBoard 六套风格对比](docs/screenshots/qt-style-compare.png) |
+
+### `import SalonFluent` —— 开源 FluentUI 现代风格控件精选
+
+| Chart.js 动态统计图表 (`FluBizChart`) | 双通道高频实时性能监控曲线 (`FluLiveMonitor`) |
+| :---: | :---: |
+| ![FluBizChart 动态统计图表](docs/screenshots/fluent-biz-charts.png) | ![FluLiveMonitor 实时性能监控曲线](docs/screenshots/fluent-live-monitor.png) |
+| **二维码 / 验证码 / 防截屏水印 / 轮播 (`FluQrCard` 等)** | **全局亮暗换肤与 1400+ 矢量图标选择器 (`FluThemePanel` / `FluIconPicker`)** |
+| ![FluMediaPage 二维码验证码水印轮播](docs/screenshots/fluent-media-tools.png) | ![FluThemePage 换肤与图标选择器](docs/screenshots/fluent-theme-icons.png) |
+
+---
+
+## 三、工程目录结构
+
+```text
+qml-component-salon/
+├── CMakeLists.txt                 # 顶层 CMake 构建配置（自动识别顶层构建 / 子目录引入）
+├── README.md                      # 项目说明文档与开源声明
+├── docs/
+│   └── screenshots/               # README 控件效果预览高清截图
+├── src/
+│   └── main.cpp                   # 演示沙龙主程序入口（日志、CLI 参数、FluentUI 注册）
+├── controls/                      # 【核心产出】可被外部项目直接复用的标准 QML 模块
+│   ├── SalonQt/                   # 模块 1：import SalonQt（基于 Qt 官方模块封装）
+│   │   ├── CMakeLists.txt
+│   │   └── Cs*.qml                # Excel 表格、数据表、树、日历、图表、3D 等业务控件
+│   └── SalonFluent/               # 模块 2：import SalonFluent（基于开源 FluentUI 封装）
+│       ├── CMakeLists.txt
+│       └── Flu*.qml               # Fluent 表格、部门树、多标签导航、实时曲线、水印等控件
+├── gallery/                       # 交互式控件沙龙演示界面（URI: ComponentSalon）
+│   ├── Main.qml                   # 主窗口（双色分页切换 SalonQt / SalonFluent）
+│   ├── GalleryTab.qml             # 分组导航栏 + 关键字实时搜索 + 异步页面加载器
+│   ├── ControlShowcase.qml        # 统一演示外壳（交互试用区 + 说明 + 代码复制 + API 表）
+│   └── pages/
+│       ├── qt/                    # SalonQt 模块 17 个分类交互演示页
+│       └── fluent/                # SalonFluent 模块 12 个分类交互演示页
+├── 3rdparty/
+│   └── FluentUI/                  # 第三方开源库 QML FluentUI (MIT License)
+│       ├── License                # FluentUI MIT 许可证原文
+│       ├── THIRD_PARTY_COPYRIGHT.txt
+│       └── src/                   # FluentUI C++/QML 源码（静态库方式编译集成）
+└── .vscode/
+    ├── launch.json                # F5 调试配置（qml-component-salon Release）
+    ├── tasks.json                 # 全量构建 / 增量构建 / 清理 / 运行任务
+    └── scripts/                   # PowerShell 自动化构建与部署脚本
+        ├── env.ps1                # 集中式工具链路径配置（换机仅需修改此文件）
+        ├── build.ps1              # CMake 配置 + Ninja 并行编译
+        ├── install.ps1            # cmake --install + windeployqt + MSVC CRT 部署
+        └── clean.ps1              # 构建与安装目录清理
+```
+
+---
+
+## 四、环境要求与技术栈
+
+| 项目 | 当前工程配置 | 说明 |
+| --- | --- | --- |
+| **操作系统** | Windows 10 / 11 x64 | 跨平台源码结构，`.vscode/scripts` 部署脚本针对 Windows 定制 |
+| **Qt 版本** | `Qt 6.6.2 msvc2019_64`（最低要求 `Qt 6.6`） | 控件库依赖 `Core` `Gui` `Widgets` `Qml` `Quick` `QuickControls2` `Svg` `PrintSupport`；演示程序及 2D/3D 图表额外需要 `Charts` `DataVisualization` `Quick3D` |
+| **C++ 编译器** | `MSVC 2019 v142 x64`（C++17，`/utf-8`） | 兼容 MSVC 2019 / 2022（需与所安装的 Qt 6 MSVC 套件匹配） |
+| **构建工具** | `CMake ≥ 3.21` + `Ninja` | 默认使用 Qt Creator 自带 CMake 与 Ninja |
+| **默认渲染与控件风格** | `QQuickStyle("Basic")` + `OpenGL` | 使用 `Basic` 风格保证自定义外观一致性；启用 OpenGL 渲染后端以支持 `Qt DataVisualization` 三维图表 |
+
+---
+
+## 五、快速构建与运行
+
+### 1. 使用 VSCode 一键构建与运行（推荐）
+
+1. 使用 VSCode 打开本项目根目录 `qml-component-salon`。
+2. 如本机 Qt / Visual Studio / CMake / Ninja 安装路径与默认配置不同，打开 [`.vscode/scripts/env.ps1`](.vscode/scripts/env.ps1) 修改顶部的路径变量（全工程仅此一处硬编码路径）：
+   - `$Cmake`、`$Ninja`、`$QtDir`、`$VsDevCmd`、`$ClExe`、`$Vs2019CrtDir`
+3. 常用快捷键与任务（`Ctrl+Shift+P` → `Tasks: Run Task`）：
+   - **按 `F5`**：默认执行 `qml-component-salon (Release)`，自动增量构建后启动程序。
+   - **按 `Ctrl+Shift+B`**（`构建: 增量构建 (Release)`）：首次自动完成 CMake 配置，之后仅编译改动文件并增量更新部署目录。
+   - **`构建: 全量构建 (Release)`**：清空 `build-ninja/release` 与 `install/ninja-release`，完整执行配置、编译、安装及 `windeployqt` 依赖打包。
+   - **`构建: 清理 (Release)`**：清理 Release 构建缓存与安装产物。
+   - **`运行: qml-component-salon (Release)`**：增量构建后直接运行独立部署包 `install/ninja-release/bin/qml-component-salon.exe`（不挂载调试器）。
+
+### 2. 使用命令行（CMake + Ninja）构建
+
+在已加载 MSVC x64 环境的终端（如 *x64 Native Tools Command Prompt for VS 2019/2022*）中执行：
+
+```powershell
+# 1. 配置工程
+cmake -S . -B build-ninja/release -G Ninja `
+  -DCMAKE_BUILD_TYPE=Release `
+  -DCMAKE_PREFIX_PATH="E:/soft/QtCreator/6.6.2/msvc2019_64" `
+  -DCMAKE_INSTALL_PREFIX="install/ninja-release"
+
+# 2. 并行编译
+cmake --build build-ninja/release --parallel
+
+# 3. 安装（输出可执行文件至 install/ninja-release/bin，输出 QML 模块至 install/ninja-release/qml）
+cmake --install build-ninja/release
+```
+
+### 3. 演示程序命令行参数
+
+`qml-component-salon.exe` 支持以下可选启动参数（便于自动化巡检、页面直达测试与截图归档）：
+
+| 参数 | 示例 | 说明 |
+| --- | --- | --- |
+| `--page <相对路径>` | `--page pages/qt/ExcelTablePage.qml` | 启动后自动切换到对应模块页签并打开指定演示页 |
+| `--quit-after <毫秒>` | `--quit-after 3000` | 启动指定毫秒数后自动退出程序 |
+| `--screenshot <PNG路径>` | `--screenshot ./preview.png` | 配合 `--quit-after` 在退出前将主窗口画面保存为 PNG |
+| `--log <文件路径>` | `--log ./run.log` | 指定日志输出路径（默认输出至 `<exe目录>/logs/qml-component-salon.log`） |
+
+---
+
+## 六、在其他 QML 项目中直接集成使用
+
+本仓库对外导出两个业务控件模块（以及底层 `FluentUI` 模块）：
+
+- **`import SalonQt`**：基于 Qt 6 官方原生模块封装的通用控件库。
+- **`import SalonFluent`**：基于开源 `FluentUI` 封装的现代 Fluent Design 风格业务控件库（同时也可 `import FluentUI` 直接使用底层原子组件）。
+
+### 方式 A：作为 CMake 子目录引入（推荐）
+
+当本仓库通过 `add_subdirectory` 被主项目引入时，`CMakeLists.txt` 会自动检测到 `PROJECT_IS_TOP_LEVEL=OFF`（对应选项 `COMPONENT_SALON_BUILD_GALLERY=OFF`），**仅构建控件库模块，不会编译演示主程序 `qml-component-salon.exe`**。
+
+**1. 在主工程 `CMakeLists.txt` 中引入并链接：**
+
+```cmake
+# 引入 qml-component-salon（例如放置在主工程 3rdparty/qml-component-salon 下）
+add_subdirectory(3rdparty/qml-component-salon)
+
+target_link_libraries(YourApp PRIVATE
+    # 1) 使用 import SalonQt 控件时链接：
+    SalonQtplugin
+
+    # 2) 如需同时使用 import SalonFluent / import FluentUI，再链接以下两项：
+    SalonFluentplugin
+    fluentuiplugin
+)
+
+# 若启用了 SalonFluent / FluentUI（默认静态库模式），建议补充头文件目录与静态库宏：
+target_include_directories(YourApp PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/qml-component-salon/3rdparty/FluentUI/src"
+)
+target_compile_definitions(YourApp PRIVATE FLUENTUI_BUILD_STATIC_LIB)
+```
+
+**2. 若使用了 `SalonFluent` / `FluentUI`，在主工程 `main.cpp` 中注册静态插件：**
+
+```cpp
+#include <FluentUI.h>
+#include <QtQml/qqmlextensionplugin.h>
+
+Q_IMPORT_QML_PLUGIN(FluentUIPlugin)
+
+// 在创建 QQmlApplicationEngine 后调用一次：
+FluentUI::registerTypes(&engine);
+```
+
+**3. 在主工程任意 `.qml` 文件中直接 `import` 使用：**
+
+```qml
+import QtQuick
+import SalonQt
+
+CsExcelTable {
+    anchors.fill: parent
+    rows: 20
+    columns: 8
+}
+```
+
+### 方式 B：通过 `QML_IMPORT_PATH` 直接加载已安装模块
+
+执行构建安装后，`install/ninja-release/qml/` 目录下会生成完整的 `SalonQt/`（安装阶段已自动转换为纯 QML 目录模块，无需重新编译 C++）与 `SalonFluent/`：
+
+```cpp
+// C++ 宿主程序中添加 QML 模块搜索路径
+engine.addImportPath("D:/code/demo/qml-component-salon/install/ninja-release/qml");
+```
+
+也可在命令行直接使用 Qt 自带的 `qml.exe` 预览调用 `SalonQt` 控件：
+
+```powershell
+E:\soft\QtCreator\6.6.2\msvc2019_64\bin\qml.exe -I D:\code\demo\qml-component-salon\install\ninja-release\qml YourPage.qml
+```
+
+---
+
+## 七、导出的可复用控件一览
+
+### 1. `import SalonQt` 模块（`controls/SalonQt/`，仅依赖 Qt 官方模块）
+
+| 分类 | 控件名称 | 核心功能说明 | 对应交互演示与文档页 |
+| --- | --- | --- | --- |
+| **表格 / 数据** | `CsExcelTable` | Excel 电子表格：单击/双击/按键直接编辑、行列增删、单元格配色、合并拆分、求和公式、CSV 导出 | `gallery/pages/qt/ExcelTablePage.qml` |
+| **表格 / 数据** | `CsDataTable` | 可编辑业务数据表：新增行、双击或弹窗修改、彩色状态胶囊点击切换、表头排序、关键字过滤 | `gallery/pages/qt/DataTablePage.qml` |
+| **表格 / 数据** | `CsTreeView` | 多级树形控件：新增子节点、重命名、删除节点、父子三态复选框双向级联、关键字搜索 | `gallery/pages/qt/TreeViewPage.qml` |
+| **表格 / 数据** | `CsTodoList` / `CsCardGrid` | 待办事项列表（新增、双击改字、勾选划线、置顶/删除）与自适应分类卡片网格 | `gallery/pages/qt/ListGridPage.qml` |
+| **基础控件** | `CsStyledButton` / `CsOptionGroup` | 多语义主题色按钮（支持异步转圈加载、长按防误触确认）与单选/多选胶囊选择组 | `gallery/pages/qt/ButtonsPage.qml` |
+| **基础控件** | `CsLabeledInput` / `CsRangeBar` | 带手机号/邮箱/必填实时校验提示的表单输入框与双滑块数值区间选择器 | `gallery/pages/qt/FormInputsPage.qml` |
+| **基础控件** | `CsRingProgress` / `CsStepBar` | 平滑动画圆环进度仪表与横向流程步骤条（支持步骤跳转与动态改名） | `gallery/pages/qt/ProgressStepsPage.qml` |
+| **基础控件** | `CsScheduleCalendar` | 月历日程表：按日期增删改日程事项，自动渲染彩色日程圆点标记 | `gallery/pages/qt/CalendarPage.qml` |
+| **容器 / 导航** | `CsSideNavView` / `CsStepStack` | 可折叠左侧图标导航栏（支持动态增删菜单）与分步引导平滑转场向导栈容器 | `gallery/pages/qt/NavigationPage.qml` |
+| **容器 / 导航** | `CsToast` / `CsFormDialog` | 顶部自动消失轻提示消息条与通用表单输入模态对话框 | `gallery/pages/qt/PopupsPage.qml` |
+| **容器 / 导航** | `CsSplitWorkspace` / `CsTagFlow` | 三栏可拖拽调宽分割工作区容器与可动态增删的流式自动换行标签云 | `gallery/pages/qt/LayoutsPage.qml` |
+| **图表 / 可视化** | `CsChartView` | 2D 统计图表（柱状图 / 折线图 / 面积图 / 饼图一键切换，支持动态改值与追加分类） | `gallery/pages/qt/ChartsPage.qml` |
+| **图表 / 可视化** | `CsBars3DView` | 3D 立体柱状图与 3D 曲面图（支持鼠标 360° 旋转缩放与实时修改三维数据点） | `gallery/pages/qt/DataVis3DPage.qml` |
+| **图表 / 可视化** | `CsModel3DViewer` | 3D 几何体与 PBR 金属/粗糙度材质灯光交互预览台 | `gallery/pages/qt/Model3DPage.qml` |
+| **图表 / 可视化** | `CsSpeedGauge` / `CsSketchPad` | 平滑摆针圆弧仪表盘（超限变红预警）与支持多色画笔、逐笔撤销的电子手写签名画板 | `gallery/pages/qt/GaugeSketchPage.qml` |
+| **效果 / 风格** | `CsEffectCard` / `CsConfettiBox` | 实时阴影/毛玻璃模糊/色调滤镜特效卡片与庆祝彩纸粒子发射盒 | `gallery/pages/qt/EffectsPage.qml` |
+| **效果 / 风格** | `CsStyleCompareBoard` | `Basic` / `Fusion` / `Material` / `Universal` / `Imagine` / `Windows` 六套内置控件风格同屏对比看板（含 `CsStyle*Card` 子组件） | `gallery/pages/qt/StyleComparePage.qml` |
+
+### 2. `import SalonFluent` 模块（`controls/SalonFluent/`，基于开源 FluentUI 封装）
+
+| 分类 | 控件名称 | 核心功能说明 | 对应交互演示与文档页 |
+| --- | --- | --- | --- |
+| **表格 / 数据** | `FluSheetTable` | Fluent 可编辑高级数据表：双击/弹窗修改、状态胶囊切换、勾选批量删除、搜索排序与分页 | `gallery/pages/fluent/FluTablePage.qml` |
+| **表格 / 数据** | `FluOrgTree` | Fluent 多列部门组织树：动态新增部门/成员、父子复选框级联联动、展开折叠 | `gallery/pages/fluent/FluTreePage.qml` |
+| **基础控件** | `FluActionButtons` | Fluent 按钮组面板：主题按钮、异步加载按钮、下载进度按钮、下拉菜单按钮、开关与三态复选 | `gallery/pages/fluent/FluButtonsPage.qml` |
+| **基础控件** | `FluProfileForm` | Fluent 个人资料表单：含输入联想框、密码显隐框、下拉选择、区间滑块与星级评分 | `gallery/pages/fluent/FluInputsPage.qml` |
+| **基础控件** | `FluDateTimeColorCard` | Fluent 弹出式月历、滚轮日期选择器、12/24 小时时间选择器与带透明度取色器一体化卡片 | `gallery/pages/fluent/FluPickersPage.qml` |
+| **容器 / 导航** | `FluWorkspaceNav` | 浏览器式动态多标签页（支持新建/编辑/关闭/拖拽排序）与路径面包屑导航 | `gallery/pages/fluent/FluNavigationPage.qml` |
+| **容器 / 导航** | `FluFeedbackCenter` | 顶部消息条、模态确认弹窗、侧滑抽屉、聚光灯分步新手引导、未读角标与页面四态切换 | `gallery/pages/fluent/FluFeedbackPage.qml` |
+| **容器 / 导航** | `FluOrderTimeline` / `FluMasonryGrid` | 多对齐物流/动态时间轴（支持追加节点）与不等高图文卡片自适应瀑布流 | `gallery/pages/fluent/FluLayoutPage.qml` |
+| **图表 / 可视化** | `FluBizChart` | 基于 Chart.js 的动态统计图表（环形/饼图/柱状/折线/雷达图，支持实时改数平滑动画重绘） | `gallery/pages/fluent/FluChartsPage.qml` |
+| **图表 / 可视化** | `FluLiveMonitor` | 任务管理器式双通道高频实时监控曲线（支持模拟波峰、暂停/继续与刷新率调节） | `gallery/pages/fluent/FluRealtimePlotPage.qml` |
+| **效果 / 风格** | `FluQrCard` / `FluVerifyCaptcha` / `FluWatermarkBox` / `FluBannerCarousel` | 实时二维码生成器、图形验证码校验、斜向平铺防截屏水印容器与海报轮播图 | `gallery/pages/fluent/FluMediaPage.qml` |
+| **效果 / 风格** | `FluThemePanel` / `FluIconPicker` | 全局浅色/深色模式与主题色换肤面板、1400+ Fluent 矢量图标实时搜索与一键复制选择器 | `gallery/pages/fluent/FluThemePage.qml` |
+
+---
+
+## 八、开源致谢与第三方许可证声明
+
+### 1. QML FluentUI 开源组件声明
+
+本项目中的 `3rdparty/FluentUI` 目录及 `SalonFluent` 模块基于开源项目 **[zhuzichu520/FluentUI](https://github.com/zhuzichu520/FluentUI)** 构建，特此向原作者及社区贡献者致谢：
+
+- **上游项目**：[https://github.com/zhuzichu520/FluentUI](https://github.com/zhuzichu520/FluentUI)（v1.7.7.0，Commit `7e33a2f6`）
+- **版权所有**：`Copyright (c) 2023 zhuzichu`
+- **开源协议**：**MIT License**（完整许可证原文见 [`3rdparty/FluentUI/License`](3rdparty/FluentUI/License)）
+
+```text
+MIT License
+
+Copyright (c) 2023 zhuzichu
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### 2. Qt 框架与 FluentUI 内置第三方依赖许可证说明
+
+除 `FluentUI` 本体（MIT）外，本项目依赖 **Qt 6 框架**，且 `3rdparty/FluentUI` 内部集成了若干第三方开源子库（完整版权声明与许可证全文见 [`3rdparty/FluentUI/THIRD_PARTY_COPYRIGHT.txt`](3rdparty/FluentUI/THIRD_PARTY_COPYRIGHT.txt)）：
+
+| 组件 / 库名称 | 版权方 / 作者 | 许可证类型 | 在本项目中的作用与路径 |
+| --- | --- | --- | --- |
+| **Qt 6 基础模块**（Core / Gui / Widgets / Qml / Quick / QuickControls2 / Svg / PrintSupport） | The Qt Company Ltd. | LGPL v3 / GPL v2+ / 商业许可 | `SalonQt`、`SalonFluent` 与主程序基础运行时 |
+| **Qt 6 扩展可视化模块**（Charts / DataVisualization / Quick3D） | The Qt Company Ltd. | GPL v3 / 商业许可 | 演示沙龙及 `CsChartView`、`CsBars3DView`、`CsModel3DViewer` 使用 |
+| **QML FluentUI** | Copyright (c) 2023 zhuzichu | MIT License | `3rdparty/FluentUI/`（`FluentUI` 与 `SalonFluent` 核心支撑库） |
+| **QHotkey** | Copyright (c) 2016 Felix Barz | BSD 3-Clause License | `3rdparty/FluentUI/src/qhotkey/`（全局快捷键支持） |
+| **ChartJs2QML** | Copyright (c) 2020 ChartJs2QML contributors | MIT License | `FluentUI` 图表控件（`FluChart` / `FluBizChart`）底层实现 |
+| **qml-colorpicker** | Copyright (c) 2022 Ruslan Shestopalyuk | MIT License | `FluentUI` 颜色选择器底层实现 |
+| **watermark-dom**（FluWatermark） | Copyright (c) 2022-present zh-lx | MIT License | `FluentUI` 防截屏水印组件参考实现 |
+| **libqrencode** | Copyright (C) 2006-2017 Kentaro Fukuchi | LGPL v2.1+ | `3rdparty/FluentUI/src/qrcode/`（二维码生成底层） |
+| **QCustomPlot / QmlQCustomPlot** | Copyright (C) 2011-2022 Emanuel Eichhammer | GPL v3 | `3rdparty/FluentUI/src/qmlcustomplot/`（高频实时监控曲线底层） |
+| **framelesshelper / zxing-cpp**（上游致谢条目） | wangwenx190 / ZXing authors | MIT / Apache-2.0 | 详见 `3rdparty/FluentUI/THIRD_PARTY_COPYRIGHT.txt` |
+
+> **下游项目集成与分发合规提示：**
+> 1. 若下游项目仅集成 `SalonQt` 中的通用控件（不使用 `Charts` / `DataVisualization` / `Quick3D` 对应的三个图表/3D 控件），仅依赖 Qt LGPL v3 基础模块，无任何第三方库依赖。
+> 2. 若下游项目集成或分发包含 `SalonFluent` / `FluentUI` 的软件，请随软件保留 [`3rdparty/FluentUI/License`](3rdparty/FluentUI/License) 与 [`3rdparty/FluentUI/THIRD_PARTY_COPYRIGHT.txt`](3rdparty/FluentUI/THIRD_PARTY_COPYRIGHT.txt) 中的版权与许可声明；若在闭源商业产品中使用，请特别留意其中采用 **GPL v3** 许可的子模块（如 `qmlcustomplot` 以及 Qt `Charts` / `DataVisualization` / `Quick3D`）的开源传染性要求或取得相应商业授权。

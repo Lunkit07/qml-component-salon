@@ -1,0 +1,67 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "构建: 全量构建 (Release)",
+      "detail": "删除 build-ninja/release 与 install/ninja-release，重新配置、编译、安装并部署 Qt 依赖",
+      "type": "shell",
+      "command": "& \"${workspaceFolder}\\.vscode\\scripts\\build.ps1\" -Mode Full -BuildType Release",
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "shell": {
+          "executable": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+          "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command"]
+        }
+      },
+      "problemMatcher": "$msCompile",
+      "group": "build"
+    },
+    {
+      "label": "构建: 增量构建 (Release)",
+      "detail": "首次自动配置；之后只编译改动部分，再安装并增量部署",
+      "type": "shell",
+      "command": "& \"${workspaceFolder}\\.vscode\\scripts\\build.ps1\" -Mode Incremental -BuildType Release",
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "shell": {
+          "executable": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+          "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command"]
+        }
+      },
+      "problemMatcher": "$msCompile",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "构建: 清理 (Release)",
+      "detail": "删除 build-ninja/release 与 install/ninja-release",
+      "type": "shell",
+      "command": "& \"${workspaceFolder}\\.vscode\\scripts\\clean.ps1\" -BuildType Release -Scope BuildAndInstall",
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "shell": {
+          "executable": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+          "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command"]
+        }
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "运行: qml-component-salon (Release)",
+      "detail": "增量构建后直接启动程序（不挂调试器）",
+      "type": "shell",
+      "command": "& \"${workspaceFolder}\\install\\ninja-release\\bin\\qml-component-salon.exe\"",
+      "dependsOn": "构建: 增量构建 (Release)",
+      "options": {
+        "cwd": "${workspaceFolder}\\install\\ninja-release\\bin",
+        "shell": {
+          "executable": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+          "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command"]
+        }
+      },
+      "problemMatcher": []
+    }
+  ]
+}

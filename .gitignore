@@ -1,0 +1,9 @@
+# 构建 / 安装产物
+build-ninja/
+build-clangd/
+install/
+.cache/
+*.user
+# FluentUI 配置时生成的翻译文件
+3rdparty/FluentUI/src/*.qm
+3rdparty/FluentUI/src/Qt6/imports/FluentUI/i18n/
