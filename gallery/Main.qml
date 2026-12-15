@@ -380,7 +380,58 @@ ApplicationWindow {
         }
     }
 
+    Timer {
+        id: verifyTimer
+        interval: 60
+        repeat: true
+        property var queue: []
+        property int cursor: -1
+        property int failCount: 0
+        property int waitTicks: 0
+
+        onTriggered: {
+            if (cursor >= 0 && cursor < queue.length) {
+                const cur = queue[cursor]
+                const tabItem = mainStack.children[cur.tab]
+                if (tabItem.loaderStatus === Loader.Loading && waitTicks < 50) {
+                    waitTicks++
+                    return
+                }
+                if (tabItem.loaderStatus !== Loader.Ready) {
+                    console.error("[VERIFY-FAIL]", cur.file, "status=", tabItem.loaderStatus)
+                    failCount++
+                } else {
+                    console.info("[VERIFY-OK]", cur.file)
+                }
+            }
+            cursor++
+            waitTicks = 0
+            if (cursor >= queue.length) {
+                stop()
+                console.info("[VERIFY-DONE] total=", queue.length, "failed=", failCount)
+                Qt.exit(failCount > 0 ? 2 : 0)
+                return
+            }
+            const next = queue[cursor]
+            mainStack.currentIndex = next.tab
+            const nextTab = mainStack.children[next.tab]
+            nextTab.activated = true
+            nextTab.currentIndex = next.idx
+        }
+    }
+
     Component.onCompleted: {
+        if (typeof verifyAllPages !== "undefined" && verifyAllPages) {
+            const q = []
+            for (let t = 0; t < mainStack.children.length; ++t) {
+                const tabObj = mainStack.children[t]
+                for (let i = 0; i < tabObj.pages.length; ++i)
+                    q.push({ tab: t, idx: i, file: tabObj.pages[i].file })
+            }
+            verifyTimer.queue = q
+            verifyTimer.start()
+            return
+        }
         if (typeof startupPage === "undefined" || startupPage === "")
             return
         for (let tab = 0; tab < mainStack.children.length; ++tab) {

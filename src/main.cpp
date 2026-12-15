@@ -87,7 +87,8 @@ int main(int argc, char *argv[])
     QCommandLineOption quitOpt(QStringLiteral("quit-after"), QStringLiteral("auto quit ms"), QStringLiteral("ms"));
     QCommandLineOption shotOpt(QStringLiteral("screenshot"), QStringLiteral("screenshot png"), QStringLiteral("file"));
     QCommandLineOption logOpt(QStringLiteral("log"), QStringLiteral("log file"), QStringLiteral("file"));
-    parser.addOptions({pageOpt, quitOpt, shotOpt, logOpt});
+    QCommandLineOption verifyOpt(QStringLiteral("verify-all"), QStringLiteral("load all 41 showcase pages and exit non-zero on any failure"));
+    parser.addOptions({pageOpt, quitOpt, shotOpt, logOpt, verifyOpt});
     parser.process(app);
 
     QString logPath = parser.value(logOpt);
@@ -119,6 +120,8 @@ int main(int argc, char *argv[])
     FluentUI::registerTypes(&engine);
     LunkitUI::registerTypes(&engine);
     engine.rootContext()->setContextProperty(QStringLiteral("startupPage"), parser.value(pageOpt));
+    engine.rootContext()->setContextProperty(QStringLiteral("activeLogPath"), QDir::toNativeSeparators(g_logFile.fileName()));
+    engine.rootContext()->setContextProperty(QStringLiteral("verifyAllPages"), parser.isSet(verifyOpt));
 
     QObject::connect(
         &engine, &QQmlApplicationEngine::objectCreationFailed, &app,

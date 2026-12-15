@@ -21,6 +21,7 @@ Item {
     Component.onCompleted: Qt.callLater(function () { if (tab.visible) tab.activated = true })
 
     readonly property var currentPage: pages.length > 0 ? pages[Math.max(0, Math.min(currentIndex, pages.length - 1))] : null
+    readonly property int loaderStatus: pageLoader.status
 
     function selectByFile(file) {
         for (let i = 0; i < pages.length; ++i) {
@@ -226,9 +227,12 @@ Item {
             Label {
                 anchors.centerIn: parent
                 visible: pageLoader.status === Loader.Error
-                text: "页面加载失败，请查看 logs/qml-component-salon.log"
+                horizontalAlignment: Text.AlignHCenter
+                text: (typeof activeLogPath !== "undefined" && activeLogPath !== "")
+                      ? ("页面加载失败，请查看日志：\n" + activeLogPath)
+                      : "页面加载失败，请查看 logs/qml-component-salon.log"
                 color: "#dc2626"
-                font.pixelSize: 16
+                font.pixelSize: 15
             }
         }
     }

@@ -1,5 +1,4 @@
 import QtQuick
- import QtLocation 6.6
 import LunkitUI
 //TODO 主按钮
 LkBaseBtn {
