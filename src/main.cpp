@@ -1,4 +1,4 @@
-// qml-component-salon —— Qt 自带控件 / 开源控件（FluentUI）效果演示程序
+// qml-component-salon —— Qt 自带控件 / 开源控件（FluentUI） / LunkitUI 自研控件效果演示程序
 //
 // 命令行参数（用于自动化检查，正常使用无需关心）：
 //   --page <相对路径>      启动后直接打开指定演示页，例如 QtControls/ButtonsDemo.qml
@@ -21,6 +21,7 @@
 #include <QtQml/qqmlextensionplugin.h>
 
 #include <FluentUI.h>
+#include <LunkitUI/LunkitUI.h>
 
 #include <cstdio>
 
@@ -62,14 +63,14 @@ void messageHandler(QtMsgType type, const QMessageLogContext &ctx, const QString
 
 int main(int argc, char *argv[])
 {
-    // 与 TimesAiWorkbench 保持一致：Basic 风格
+    // 统一使用 Basic 风格，保证自定义控件背景与边框跨平台外观一致
     QQuickStyle::setStyle(QStringLiteral("Basic"));
     // Qt DataVisualization（3D 柱状图/曲面）在 Qt6 中依赖 OpenGL 渲染后端
     QQuickWindow::setGraphicsApi(QSGRendererInterface::OpenGL);
 
     QApplication app(argc, argv);
     QApplication::setApplicationName(QStringLiteral("qml-component-salon"));
-    QApplication::setOrganizationName(QStringLiteral("TimesAI"));
+    QApplication::setOrganizationName(QStringLiteral("Lunkit"));
     QApplication::setApplicationDisplayName(QStringLiteral("qml-component-salon · 控件效果演示"));
 
     QCommandLineParser parser;
@@ -92,6 +93,7 @@ int main(int argc, char *argv[])
 
     QQmlApplicationEngine engine;
     FluentUI::registerTypes(&engine);
+    LunkitUI::registerTypes(&engine);
     engine.rootContext()->setContextProperty(QStringLiteral("startupPage"), parser.value(pageOpt));
 
     QObject::connect(

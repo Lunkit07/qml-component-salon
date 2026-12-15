@@ -18,7 +18,7 @@ Item {
     property var sourceFiles: []
     property var prerequisites: []
     property string integrationBadge: ""
-    property bool hasSpecialPrerequisite: isFluentModule
+    property bool hasSpecialPrerequisite: isFluentModule || isLunkitModule
     property string hostSetupCode: ""
     property string lastEvent: "等待操作：请在下方控件中直接点击、输入或修改内容体验效果"
     property real demoHeight: 450
@@ -33,8 +33,9 @@ Item {
     readonly property color textCol: darkMode ? "#d4d4d8" : "#334155"
     readonly property color subTextCol: darkMode ? "#a1a1aa" : "#64748b"
     readonly property bool isFluentModule: moduleUri === "SalonFluent"
-    readonly property color accentCol: isFluentModule ? "#6d28d9" : "#15803d"
-    readonly property string sourceCategoryText: isFluentModule ? "开源控件 · FluentUI" : "Qt 自带控件"
+    readonly property bool isLunkitModule: moduleUri.indexOf("LunkitUI") === 0
+    readonly property color accentCol: isLunkitModule ? "#0176F6" : (isFluentModule ? "#6d28d9" : "#15803d")
+    readonly property string sourceCategoryText: isLunkitModule ? "LunkitUI 自研套件" : (isFluentModule ? "开源控件 · FluentUI" : "Qt 自带控件")
 
     readonly property var effectiveSourceFiles: {
         if (sourceFiles && sourceFiles.length > 0)
@@ -54,6 +55,8 @@ Item {
     readonly property string effectiveIntegrationBadge: {
         if (integrationBadge && integrationBadge.length > 0)
             return integrationBadge
+        if (isLunkitModule)
+            return "⚠ C++ 资源与模型依赖：需 CMake 链接 LunkitUIplugin 并调用 LunkitUI::registerTypes(&engine)"
         return isFluentModule
                ? "⚠ C++ 静态库依赖：需通过 CMake 链接 SalonFluentplugin（不可仅单拷 .qml）"
                : "✓ 纯 QML 零第三方依赖：支持 单文件直拷 / QML_IMPORT_PATH / CMake 三种方式"
@@ -62,6 +65,13 @@ Item {
     readonly property var effectivePrerequisites: {
         if (prerequisites && prerequisites.length > 0)
             return prerequisites
+        if (isLunkitModule) {
+            return [
+                "【不可仅复制单个 .qml 或用默认 qml.exe 直接打开】LunkitUI 包含 C++ 树形/模糊筛选代理模型（LkTreeFilterProxyModel / LkVagueFilterProxyModel）、汉字转拼音引擎、CustStyle 全局主题单例以及 qrc:/LunkitUI/assets/... 内嵌矢量图标资源，需通过 CMake 编译集成。",
+                "【CMake 一行聚合链接】宿主工程确保已安装 Qt6::Core5Compat，在 CMakeLists.txt 中 add_subdirectory(qml-component-salon) 后只需 target_link_libraries(YourApp PRIVATE LunkitUIplugin) 一行，即自动链接 LunkitUI 主库与 Controls / Components / Popup / Views 全部 5 个子模块、头文件目录及构建期 QML_IMPORT_PATH。",
+                "【main.cpp 必配初始化】在创建 QQmlApplicationEngine 后调用一次 LunkitUI::registerTypes(&engine);（用于初始化内嵌图标与拼音词库 QRC 资源并注入 LkBaseChineseToPinyin 上下文实例）；控件内部已显式锁定 QtQuick.Controls.Basic，不受宿主默认外观风格影响。"
+            ]
+        }
         if (isFluentModule) {
             return [
                 "【不可仅复制 .qml 或用默认 qml.exe 直接打开】本控件内部 import FluentUI 并依赖其 C++ 类型（表格/树模型、实时曲线、二维码、水印、全局主题单例等，工程默认静态编译）。",
@@ -79,6 +89,26 @@ Item {
     readonly property string effectiveHostSetupCode: {
         if (hostSetupCode && hostSetupCode.length > 0)
             return hostSetupCode
+        if (isLunkitModule) {
+            return `# --- 1. CMakeLists.txt ---
+find_package(Qt6 6.6 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Svg Core5Compat)
+add_subdirectory(3rdparty/qml-component-salon)
+# 一行链接 LunkitUIplugin 即自动包含 Controls / Components / Popup / Views 全部子模块与头文件：
+target_link_libraries(YourApp PRIVATE LunkitUIplugin)
+
+// --- 2. main.cpp ---
+#include <QGuiApplication>       // 若同时使用 SalonFluent 或 CsChartView 请改用 QApplication
+#include <QQmlApplicationEngine>
+#include <LunkitUI/LunkitUI.h>
+
+int main(int argc, char *argv[]) {
+    QGuiApplication app(argc, argv);
+    QQmlApplicationEngine engine;
+    LunkitUI::registerTypes(&engine);   // 必须：初始化 qrc:/LunkitUI 图标/拼音资源与上下文工具
+    engine.loadFromModule("YourModule", "Main");
+    return app.exec();
+}`
+        }
         if (isFluentModule) {
             return `# --- 1. CMakeLists.txt ---
 find_package(Qt6 6.6 REQUIRED COMPONENTS Core Gui Widgets PrintSupport Qml Quick QuickControls2 Svg)

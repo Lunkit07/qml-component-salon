@@ -5,11 +5,12 @@ project(qml-component-salon VERSION 1.0.0 LANGUAGES C CXX)
 # ============================================================
 # qml-component-salon —— 可直接 import 复用的 QML 控件库 + 交互演示沙龙
 #
-# 对外提供两个标准 QML 模块（其他项目可通过 add_subdirectory 或 QML_IMPORT_PATH 直接引入）：
+# 对外提供三个标准 QML 模块族（其他项目可通过 add_subdirectory 或 QML_IMPORT_PATH 直接引入）：
 #   1. import SalonQt       —— 基于 Qt 自带能力封装的通用业务控件库
 #   2. import SalonFluent   —— 基于开源 FluentUI 封装的现代风格控件库（同时提供 import FluentUI）
+#   3. import LunkitUI.*    —— LunkitUI 桌面工作台控件库（含 Controls / Components / Popup / Views 子模块）
 #
-# 环境与 TimesAiWorkbench 一致：Qt 6.6.2 msvc2019_64 / VS2019 / Ninja
+# 构建环境基线：Qt 6.6.2 msvc2019_64 / VS2019 / Ninja
 # ============================================================
 
 set(CMAKE_CXX_STANDARD 17)
@@ -29,7 +30,7 @@ if(PROJECT_IS_TOP_LEVEL)
 endif()
 
 find_package(Qt6 6.6 REQUIRED COMPONENTS
-    Core Gui Widgets Qml Quick QuickControls2 Svg PrintSupport
+    Core Gui Widgets Qml Quick QuickControls2 Svg PrintSupport Core5Compat
 )
 qt_standard_project_setup(REQUIRES 6.6)
 qt_policy(SET QTP0001 NEW)
@@ -53,10 +54,11 @@ if(TARGET fluentui)
 endif()
 
 # ============================================================
-# 2. 可复用控件库模块：SalonQt 与 SalonFluent
+# 2. 可复用控件库模块：SalonQt、SalonFluent 与 LunkitUI
 # ============================================================
 add_subdirectory(controls/SalonQt)
 add_subdirectory(controls/SalonFluent)
+add_subdirectory(controls/LunkitUI)
 
 # 作为子目录被外部工程 add_subdirectory 引入时，自动将 QML 模块构建目录导出到父作用域 QML_IMPORT_PATH，
 # 使外部工程的 qt_add_qml_module / qmlimportscanner 与 IDE 代码补全无需额外手动配置 IMPORT_PATH。
@@ -78,8 +80,14 @@ endif()
 if(COMPONENT_SALON_BUILD_GALLERY)
     find_package(Qt6 6.6 REQUIRED COMPONENTS Charts DataVisualization Quick3D)
 
+    set(GALLERY_WIN_RC "")
+    if(WIN32)
+        set(GALLERY_WIN_RC src/version.rc)
+    endif()
+
     qt_add_executable(ComponentSalon WIN32
         src/main.cpp
+        ${GALLERY_WIN_RC}
     )
     set_target_properties(ComponentSalon PROPERTIES
         OUTPUT_NAME "qml-component-salon"
@@ -116,9 +124,11 @@ if(COMPONENT_SALON_BUILD_GALLERY)
         Qt6::Charts
         Qt6::DataVisualization
         Qt6::Quick3D
+        Qt6::Core5Compat
         SalonQtplugin
         SalonFluentplugin
         fluentuiplugin
+        LunkitUIplugin
     )
 
     target_compile_definitions(ComponentSalon PRIVATE

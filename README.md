@@ -1,6 +1,6 @@
 # qml-component-salon
 
-**QML 可复用业务控件库与交互式演示沙龙** —— 将 **Qt 6 原生控件能力** 与 **开源 [FluentUI](https://github.com/zhuzichu520/FluentUI)（Fluent Design 风格）** 封装为业务工程可直接 `import` 复用的标准 QML 模块，并提供配套的可视化交互沙龙程序（集 **实时可编辑交互试用 + 操作指南 + 一键复制调用代码 + API 参数速查表** 于一体）。
+**QML 可复用业务控件库与交互式演示沙龙** —— 将 **Qt 6 原生控件能力（`SalonQt`）**、**开源 [FluentUI](https://github.com/zhuzichu520/FluentUI)（`SalonFluent`）** 与 **个人自研专业桌面工作台套件（`LunkitUI`）** 封装为业务工程可直接 `import` 复用的标准 QML 模块，并提供配套的可视化交互沙龙程序（集 **实时可编辑交互试用 + 操作指南 + 必看前置条件 + 一键复制调用代码 + API 参数速查表** 于一体）。
 
 ---
 
@@ -19,10 +19,11 @@
 
 ## 一、核心特性
 
-- **控件库与演示程序彻底解耦**：`controls/` 下封装独立标准 QML 模块，`gallery/` 作为真实调用方通过 `import SalonQt` 与 `import SalonFluent` 加载所有控件；被其他 CMake 工程作为子目录引入时自动只编译控件库，不编译演示主程序。
-- **双轨模块按需选用**：
+- **控件库与演示程序彻底解耦**：`controls/` 下封装独立标准 QML 模块，`gallery/` 作为真实调用方通过 `import SalonQt`、`import SalonFluent` 与 `import LunkitUI.*` 加载所有控件；被其他 CMake 工程作为子目录引入时自动只编译控件库，不编译演示主程序。
+- **三轨模块按需选用**：
   - **`import SalonQt`**：基于 Qt 6 官方模块纯 QML 封装的通用业务控件库（零第三方依赖），涵盖 Excel 电子表格、可编辑数据表、三态树、日程月历、2D/3D 图表、3D 材质预览、仪表盘、手写画板及六套内置风格同屏对比等。
   - **`import SalonFluent`**：基于开源 **FluentUI** 封装的现代 Fluent Design 业务复合控件库（同时支持直接 `import FluentUI` 调用底层原子组件），涵盖分页数据表、多列组织树、动态多标签页、聚光灯新手引导、瀑布流、Chart.js 动态图表、高频实时监控曲线、二维码/验证码/水印及全局亮暗换肤等。
+  - **`import LunkitUI.*`**：个人迭代沉淀的专业桌面工作台 UI 套件（含 `Controls` / `Components` / `Popup` / `Views` 子模块，共 70+ 原子与复合组件），涵盖多态按钮与悬浮气泡、对齐标签参数表单、「上层绑定 ⇄ 手动输入」双模参数行、拼音/简拼模糊高亮搜索下拉、多条件逻辑表达式编辑器、四态弹窗体系及支持叶子递归筛选的多级树与虚拟化表格。
 - **所见即所得的交互式文档**：演示沙龙中的每一页均统一采用 `ControlShowcase` 容器，支持在界面上直接增删改数据进行实时交互、查看底部信号事件反馈、一键复制最小可用 QML 调用代码及查阅公开属性/方法/信号表。
 - **开箱即用的构建与自动化支持**：内置 VSCode 全量/增量构建、自动 `windeployqt` 依赖打包与一键调试配置，主程序支持命令行直达指定页面、自动截图与定时退出。
 
@@ -52,6 +53,12 @@
 | **二维码 / 验证码 / 防截屏水印 / 轮播 (`FluQrCard` 等)** | **全局亮暗换肤与 1400+ 矢量图标选择器 (`FluThemePanel` / `FluIconPicker`)** |
 | ![FluMediaPage 二维码验证码水印轮播](docs/screenshots/fluent-media-tools.png) | ![FluThemePage 换肤与图标选择器](docs/screenshots/fluent-theme-icons.png) |
 
+### `import LunkitUI.*` —— LunkitUI 专业桌面工作台套件精选
+
+| 流程节点「上层绑定 ⇄ 手动输入」双模参数行 (`LkUpperInputRow`) | 拼音/简拼模糊高亮搜索下拉与递归过滤多级树 (`LkSearchComboBox` / `LkTreeView`) |
+| :---: | :---: |
+| ![LkUpperInputPage 双模参数行](docs/screenshots/lunkit-upper-input.png) | ![LkTreeListViewsPage 多级树与列表](docs/screenshots/lunkit-tree-list.png) |
+
 ---
 
 ## 三、工程目录结构
@@ -63,21 +70,28 @@ qml-component-salon/
 ├── docs/
 │   └── screenshots/               # README 控件效果预览高清截图
 ├── src/
-│   └── main.cpp                   # 演示沙龙主程序入口（日志、CLI 参数、FluentUI 注册）
+│   ├── main.cpp                   # 演示沙龙主程序入口（日志、CLI 参数、FluentUI / LunkitUI 注册）
+│   └── version.rc                 # Windows EXE 右键「属性 -> 详细信息」版本号与版权配置资源文件
 ├── controls/                      # 【核心产出】可被外部项目直接复用的标准 QML 模块
 │   ├── SalonQt/                   # 模块 1：import SalonQt（基于 Qt 官方模块封装）
 │   │   ├── CMakeLists.txt
 │   │   └── Cs*.qml                # Excel 表格、数据表、树、日历、图表、3D 等业务控件
-│   └── SalonFluent/               # 模块 2：import SalonFluent（基于开源 FluentUI 封装）
+│   ├── SalonFluent/               # 模块 2：import SalonFluent（基于开源 FluentUI 封装）
+│   │   ├── CMakeLists.txt
+│   │   └── Flu*.qml               # Fluent 表格、部门树、多标签导航、实时曲线、水印等控件
+│   └── LunkitUI/                  # 模块 3：import LunkitUI.*（专业桌面工作台 UI 套件）
 │       ├── CMakeLists.txt
-│       └── Flu*.qml               # Fluent 表格、部门树、多标签导航、实时曲线、水印等控件
+│       ├── assets/                # 内嵌矢量图标与汉字转拼音词库资源
+│       ├── include/ & src/        # C++ 树形/模糊筛选代理模型与拼音转换引擎
+│       └── qml/                   # CustStyle 单例及 Controls / Components / Popup / Views 四大子模块
 ├── gallery/                       # 交互式控件沙龙演示界面（URI: ComponentSalon）
-│   ├── Main.qml                   # 主窗口（双色分页切换 SalonQt / SalonFluent）
+│   ├── Main.qml                   # 主窗口（三色分页切换 SalonQt / SalonFluent / LunkitUI）
 │   ├── GalleryTab.qml             # 分组导航栏 + 关键字实时搜索 + 异步页面加载器
-│   ├── ControlShowcase.qml        # 统一演示外壳（交互试用区 + 说明 + 代码复制 + API 表）
+│   ├── ControlShowcase.qml        # 统一演示外壳（交互试用区 + 说明 + 前置条件 + 代码复制 + API 表）
 │   └── pages/
 │       ├── qt/                    # SalonQt 模块 17 个分类交互演示页
-│       └── fluent/                # SalonFluent 模块 12 个分类交互演示页
+│       ├── fluent/                # SalonFluent 模块 12 个分类交互演示页
+│       └── lunkit/                # LunkitUI 模块 12 个分类交互演示页
 ├── 3rdparty/
 │   └── FluentUI/                  # 第三方开源库 QML FluentUI (MIT License)
 │       ├── License                # FluentUI MIT 许可证原文
@@ -100,7 +114,7 @@ qml-component-salon/
 | 项目 | 当前工程配置 | 说明 |
 | --- | --- | --- |
 | **操作系统** | Windows 10 / 11 x64 | 跨平台源码结构，`.vscode/scripts` 部署脚本针对 Windows 定制 |
-| **Qt 版本** | `Qt 6.6.2 msvc2019_64`（最低要求 `Qt 6.6`） | 控件库依赖 `Core` `Gui` `Widgets` `Qml` `Quick` `QuickControls2` `Svg` `PrintSupport`；演示程序及 2D/3D 图表额外需要 `Charts` `DataVisualization` `Quick3D` |
+| **Qt 版本** | `Qt 6.6.2 msvc2019_64`（最低要求 `Qt 6.6`） | 控件库依赖 `Core` `Gui` `Widgets` `Qml` `Quick` `QuickControls2` `Svg` `PrintSupport` `Core5Compat`；演示程序及 2D/3D 图表额外需要 `Charts` `DataVisualization` `Quick3D` |
 | **C++ 编译器** | `MSVC 2019 v142 x64`（C++17，`/utf-8`） | 兼容 MSVC 2019 / 2022（需与所安装的 Qt 6 MSVC 套件匹配） |
 | **构建工具** | `CMake ≥ 3.21` + `Ninja` | 默认使用 Qt Creator 自带 CMake 与 Ninja |
 | **默认渲染与控件风格** | `QQuickStyle("Basic")` + `OpenGL` | 使用 `Basic` 风格保证自定义外观一致性；启用 OpenGL 渲染后端以支持 `Qt DataVisualization` 三维图表 |
@@ -154,18 +168,19 @@ cmake --install build-ninja/release
 
 ## 六、在其他 QML 项目中直接集成使用（零踩坑指南）
 
-本仓库对外导出两个业务控件模块（以及底层 `FluentUI` 模块）：
+本仓库对外导出三大业务控件模块体系（以及底层 `FluentUI` 模块）：
 
 - **`import SalonQt`**：基于 Qt 6 官方原生模块纯 QML 封装的通用控件库（内部已显式锁定 `QtQuick.Controls.Basic`，不受宿主默认外观风格影响）。
 - **`import SalonFluent`**：基于开源 `FluentUI`（C++ 静态库 + QML）封装的现代 Fluent Design 风格业务控件库（同时也可 `import FluentUI` 直接使用底层原子组件）。
+- **`import LunkitUI.*`**：专业桌面工作台 UI 控件套件（含 `LunkitUI`、`LunkitUI.Controls`、`LunkitUI.Components`、`LunkitUI.Popup`、`LunkitUI.Views` 五个子模块，内部同样已显式锁定 `QtQuick.Controls.Basic`）。
 
 ### 0. 三种集成方式适用范围速览
 
-| 集成方式 | `SalonQt`（22 个常规控件） | `SalonQt`（4 个特殊控件） | `SalonFluent`（全部 17 个控件） | 说明 |
-| --- | :---: | :---: | :---: | --- |
-| **方式 A：CMake `add_subdirectory`** | ✅ 直接可用 | ✅ 按需补充对应 Qt 模块与 `main.cpp` 配置 | ✅ **唯一推荐方式**（一行链接 `SalonFluentplugin`） | 自动传递静态插件、头文件与构建期 `QML_IMPORT_PATH` |
-| **方式 B：`QML_IMPORT_PATH` / `qml.exe -I`** | ✅ 免编译直接可用 | ✅ 需加对应启动参数（见下方表 6.4） | ❌ 不适用（`FluentUI` 默认静态编译，无独立 DLL 插件） | 直接复用 `install/ninja-release/qml/SalonQt` |
-| **方式 C：直接复制 `.qml` 源文件** | ✅ 单文件直拷即用 | ✅ `CsStyleCompareBoard` 需拷 7 个文件；图表/3D 需满足宿主配置 | ❌ 不适用（依赖 `FluentUI` C++ 注册类型） | 复制后删掉代码中的 `import SalonQt` 即可 |
+| 集成方式 | `SalonQt`（22 个常规控件） | `SalonQt`（4 个特殊控件） | `SalonFluent`（17 个控件） | `LunkitUI.*`（70+ 控件） |
+| --- | :---: | :---: | :---: | :---: |
+| **方式 A：CMake `add_subdirectory`** | ✅ 直接可用 | ✅ 按需补充对应 Qt 模块与 `main.cpp` 配置 | ✅ **唯一推荐**（一行链接 `SalonFluentplugin`） | ✅ **唯一推荐**（一行链接 `LunkitUIplugin` + `LunkitUI::registerTypes`） |
+| **方式 B：`QML_IMPORT_PATH` / `qml.exe -I`** | ✅ 免编译直接可用 | ✅ 需加对应启动参数（见下方表） | ❌ 不适用（`FluentUI` 默认静态编译） | ❌ 不适用（含 C++ 代理模型与静态 QRC 资源） |
+| **方式 C：直接复制 `.qml` 源文件** | ✅ 单文件直拷即用 | ✅ `CsStyleCompareBoard` 需拷 7 个文件；图表/3D 需满足宿主配置 | ❌ 不适用（依赖 `FluentUI` C++ 类型） | ❌ 不适用（依赖 C++ 模型/拼音工具与 `CustStyle` 单例） |
 
 ---
 
@@ -183,7 +198,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(Qt6 6.6 REQUIRED COMPONENTS
-    Core Gui Widgets PrintSupport Qml Quick QuickControls2 Svg
+    Core Gui Widgets PrintSupport Qml Quick QuickControls2 Svg Core5Compat
     # 若使用 SalonQt 中的 CsChartView / CsBars3DView / CsModel3DViewer，按需取消下方对应模块注释：
     # Charts DataVisualization Quick3D
 )
@@ -199,10 +214,11 @@ qt_add_qml_module(YourApp
     QML_FILES Main.qml
 )
 
-# 2) 按需链接控件模块（静态插件、头文件目录与 FLUENTUI_BUILD_STATIC_LIB 宏均自动传递）
+# 2) 按需链接控件模块（静态插件、全部子模块、头文件目录与宏定义均自动传递）
 target_link_libraries(YourApp PRIVATE
     SalonQtplugin        # 使用 import SalonQt 控件时链接
     SalonFluentplugin    # 使用 import SalonFluent / import FluentUI 控件时链接（已自动包含 fluentuiplugin）
+    LunkitUIplugin       # 使用 import LunkitUI.* 控件时链接（已自动包含 Controls/Components/Popup/Views 全部子模块与 Core5Compat）
 
     # 若使用了以下三个可视化/3D 控件，按需补充链接对应官方模块：
     # Qt6::Widgets Qt6::Charts          # CsChartView 必配
@@ -218,6 +234,7 @@ target_link_libraries(YourApp PRIVATE
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
 #include <QQuickWindow>
+#include <LunkitUI/LunkitUI.h>   // 若链接了 LunkitUIplugin，引入此头文件以初始化内嵌图标与拼音词库
 
 int main(int argc, char *argv[])
 {
@@ -229,6 +246,10 @@ int main(int argc, char *argv[])
 
     QApplication app(argc, argv);
     QQmlApplicationEngine engine;
+
+    // [必配 3] 若使用了 LunkitUI.* 模块，调用一次以挂载 qrc:/LunkitUI 图标/拼音资源并注入上下文工具
+    LunkitUI::registerTypes(&engine);
+
     engine.loadFromModule("YourModule", "Main");
     if (engine.rootObjects().isEmpty())
         return -1;
@@ -304,6 +325,7 @@ E:\soft\QtCreator\6.6.2\msvc2019_64\bin\qml.exe -I D:\code\demo\qml-component-sa
 | **`CsModel3DViewer`** (`SalonQt`) | 安装并链接/部署 **`Qt6::Quick3D`** | 报 `module "QtQuick3D" is not installed` | Qt 安装器勾选 `Qt Quick 3D`，打包时由 `windeployqt` 扫描部署 |
 | **`CsStyleCompareBoard`** (`SalonQt`) | 单拷 `.qml` 时需连同 **6 个 `CsStyle*Card.qml`** 共 7 个文件一起复制 | 只拷单文件报 `CsStyleBasicCard is not a type` | 拷齐 7 个文件，或整模块 `import SalonQt` |
 | **`Flu*` 全部 17 个控件** (`SalonFluent`) | ① CMake 链接 **`SalonFluentplugin`**<br>② `main.cpp` 用 **`QApplication`** + **`QQuickStyle::setStyle("Basic")`** | 单拷 `.qml` 或 `qml.exe` 报 `FluentUI is not installed`；未设 `Basic` 报原生样式自定义警告 | 按上方**方式 A** CMake 模板接入 |
+| **`Lk*` 全部 70+ 控件** (`LunkitUI.*`) | ① 安装 `Qt6::Core5Compat` 并链接 **`LunkitUIplugin`**<br>② `main.cpp` 调用 **`LunkitUI::registerTypes(&engine)`** | 未调用 `registerTypes` 时图标资源 `qrc:/LunkitUI/...` 与拼音检索不可用 | 按上方**方式 A** CMake 模板一行链接并初始化 |
 
 ---
 
@@ -348,6 +370,23 @@ E:\soft\QtCreator\6.6.2\msvc2019_64\bin\qml.exe -I D:\code\demo\qml-component-sa
 | **效果 / 风格** | `FluQrCard` / `FluVerifyCaptcha` / `FluWatermarkBox` / `FluBannerCarousel` | 实时二维码生成器、图形验证码校验、斜向平铺防截屏水印容器与海报轮播图 | `gallery/pages/fluent/FluMediaPage.qml` |
 | **效果 / 风格** | `FluThemePanel` / `FluIconPicker` | 全局浅色/深色模式与主题色换肤面板、1400+ Fluent 矢量图标实时搜索与一键复制选择器 | `gallery/pages/fluent/FluThemePage.qml` |
 
+### 3. `import LunkitUI.*` 模块族（`controls/LunkitUI/`，需 CMake 链接 `LunkitUIplugin` + `LunkitUI::registerTypes(&engine)`）
+
+| 分类 | 控件名称 | 核心功能说明 | 对应交互演示与文档页 |
+| --- | --- | --- | --- |
+| **基础控件** | `LkPrimaryBtn` / `LkSecondBtn` / `LkDangerBtn` / `LkToolBtn` / `LkImageBtn` / `LkPrimaryTextBtn` / `LkDeleteTextBtn` | 桌面工作台全套多态按钮家族与 `tipText` 悬浮气泡提示体系 | `gallery/pages/lunkit/LkButtonsPage.qml` |
+| **基础控件** | `LkCheckBox` / `LkRadioButton` / `LkSwitch` / `LkSegmentedButton` | 父子三态联动矢量复选框、互斥单选组、滑动开关与双态分段切换按钮 | `gallery/pages/lunkit/LkSelectionPage.qml` |
+| **基础控件** | `LkTextEdit` / `LkSearchTextField` / `LkTextArea` / `LkIntSpinbox` / `LkDoubleSpinbox` / `LkIpAddrInput` | 校验态输入框、150ms 防抖搜索框、字数统计文本域、整数/浮点步进器与四段式 IPv4 输入框 | `gallery/pages/lunkit/LkInputsPage.qml` |
+| **基础控件** | `LkLabelTextField` / `LkLabelComBobox` / `LkLabelIntSpinbox` / `LkLabelDoubleSpinbox` / `LkLabelSelectFile` | 左标签右输入统一列宽对齐的参数配置复合表单行家族 | `gallery/pages/lunkit/LkLabeledFormsPage.qml` |
+| **基础控件** | `LkUpperInputSwitchBtn` / `LkUpperInputRow` / `LkLinkButton` | 流程节点参数「上层绑定 ⇄ 手动输入」二态切换按钮与双模复合参数行 | `gallery/pages/lunkit/LkUpperInputPage.qml` |
+| **选择器控件** | `LkComboBox` / `LkMultiComboBox` / `LkCascadeComboBox` / `LkSearchComboBox` / `LkBranchSelector` | 可清空/图标下拉框、多选下拉、多级参数级联选择器及全拼/简拼模糊高亮搜索下拉（含 `LkVagueFilterProxyModel`） | `gallery/pages/lunkit/LkComboSearchPage.qml` |
+| **选择器控件** | `LkDateTimePicker` / `LkFileSelector` / `LkFolderSelector` / `LkFileDirSelector` / `LkColorBlock` / `LkColorPicker` | 三种时间精度选择器、文件/目录路径选择器、颜色预览块与 HSV+Alpha 透明度取色面板 | `gallery/pages/lunkit/LkDateFileColorPage.qml` |
+| **容器 / 导航** | `LkTabBar` / `LkMenu` / `LkMenuItem` / `LkMenuCheckedItem` / `LkTurnPageItem` | 可关闭带图标动态多标签栏、多级勾选上下文菜单（含 `LkBaseChineseToPinyin` 汉字转拼音）与分页跳转条 | `gallery/pages/lunkit/LkNavMenuPage.qml` |
+| **容器 / 导航** | `LkSplitViewBase` / `LkScrollView` / `LkDrawerRect` / `LkLogicEditor` / `ProjectSettingsHelpTip` | 可拖拽分栏视图、滚动容器、折叠抽屉容器、问号帮助气泡与多条件规则逻辑表达式弹窗编辑器 | `gallery/pages/lunkit/LkLayoutSettingsPage.qml` |
+| **弹窗与反馈** | `LkMessagePopup` / `LkConfirmPopup` / `LkPopup` / `LkWindowPopup` / `LkHoverPopup` / `LkLoadingPopup` / `LkBusyIndicator` | 信息/警告/错误/二次确认弹窗、带应用按钮模态配置窗、非模态独立窗、四态自动消失悬浮提示与加载遮罩 | `gallery/pages/lunkit/LkPopupsPage.qml` |
+| **表格 / 数据** | `LkDataTable` / `LkTableView` / `LkTableItemDelegate` | 列定义驱动自定义行代理数据表与支持整行悬浮高亮及气泡提示的二维虚拟化表格 | `gallery/pages/lunkit/LkTableViewsPage.qml` |
+| **表格 / 数据** | `LkTreeView` / `LkTreeFilterProxyModel` / `LkSampleTreeModel` / `LkListView` / `LkListItemDelegate` | 支持叶子关键字递归筛选与动态增删节点的多级树视图及斑马纹单选列表视图 | `gallery/pages/lunkit/LkTreeListViewsPage.qml` |
+
 ---
 
 ## 八、开源致谢与第三方许可证声明
@@ -390,7 +429,7 @@ SOFTWARE.
 
 | 组件 / 库名称 | 版权方 / 作者 | 许可证类型 | 在本项目中的作用与路径 |
 | --- | --- | --- | --- |
-| **Qt 6 基础模块**（Core / Gui / Widgets / Qml / Quick / QuickControls2 / Svg / PrintSupport） | The Qt Company Ltd. | LGPL v3 / GPL v2+ / 商业许可 | `SalonQt`、`SalonFluent` 与主程序基础运行时 |
+| **Qt 6 基础与兼容模块**（Core / Gui / Widgets / Qml / Quick / QuickControls2 / Svg / PrintSupport / Core5Compat） | The Qt Company Ltd. | LGPL v3 / GPL v2+ / 商业许可 | `SalonQt`、`SalonFluent`、`LunkitUI` 与主程序基础运行时 |
 | **Qt 6 扩展可视化模块**（Charts / DataVisualization / Quick3D） | The Qt Company Ltd. | GPL v3 / 商业许可 | 演示沙龙及 `CsChartView`、`CsBars3DView`、`CsModel3DViewer` 使用 |
 | **QML FluentUI** | Copyright (c) 2023 zhuzichu | MIT License | `3rdparty/FluentUI/`（`FluentUI` 与 `SalonFluent` 核心支撑库） |
 | **QHotkey** | Copyright (c) 2016 Felix Barz | BSD 3-Clause License | `3rdparty/FluentUI/src/qhotkey/`（全局快捷键支持） |
