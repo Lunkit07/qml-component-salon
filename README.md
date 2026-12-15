@@ -1,19 +1,45 @@
 # qml-component-salon
 
+[![Release](https://img.shields.io/github/v/release/Lunkit07/qml-component-salon?label=Release&color=0176F6)](https://github.com/Lunkit07/qml-component-salon/releases/latest)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0f172a)](https://github.com/Lunkit07/qml-component-salon/releases/latest)
+[![Qt](https://img.shields.io/badge/Qt-6.6.2%20MSVC%20x64-15803d)](https://www.qt.io/)
+
 **QML 可复用业务控件库与交互式演示沙龙** —— 将 **Qt 6 原生控件能力（`SalonQt`）**、**开源 [FluentUI](https://github.com/zhuzichu520/FluentUI)（`SalonFluent`）** 与 **个人自研专业桌面工作台套件（`LunkitUI`）** 封装为业务工程可直接 `import` 复用的标准 QML 模块，并提供配套的可视化交互沙龙程序（集 **实时可编辑交互试用 + 操作指南 + 必看前置条件 + 一键复制调用代码 + API 参数速查表** 于一体）。
 
 ---
 
 ## 目录
 
+- [下载与快速开始](#下载与快速开始)
 - [一、核心特性](#一核心特性)
 - [二、界面与控件效果预览](#二界面与控件效果预览)
 - [三、工程目录结构](#三工程目录结构)
 - [四、环境要求与技术栈](#四环境要求与技术栈)
-- [五、快速构建与运行](#五快速构建与运行)
+- [五、快速构建、运行与安装包制作](#五快速构建运行与安装包制作)
 - [六、在其他 QML 项目中直接集成使用（零踩坑指南）](#六在其他-qml-项目中直接集成使用零踩坑指南)
 - [七、导出的可复用控件一览](#七导出的可复用控件一览)
 - [八、开源致谢与第三方许可证声明](#八开源致谢与第三方许可证声明)
+
+---
+
+## 下载与快速开始
+
+无需在本机安装 Qt / Visual Studio 开发环境，直接下载预编译安装包或免安装压缩包，即可完整体验 **三大控件库页签（`SalonQt` / `SalonFluent` / `LunkitUI`）** 的实时交互试用、参数调节与调用代码一键复制：
+
+- **GitHub Releases 快捷入口**：[v1.0.0 发布页](https://github.com/Lunkit07/qml-component-salon/releases/tag/v1.0.0) · [安装版 (`Setup.exe`)](https://github.com/Lunkit07/qml-component-salon/releases/download/v1.0.0/qml-component-salon-Setup-1.0.0.exe) · [免安装版 (`Portable.zip`)](https://github.com/Lunkit07/qml-component-salon/releases/download/v1.0.0/qml-component-salon-Portable-1.0.0.zip) · [SHA256SUMS.txt](https://github.com/Lunkit07/qml-component-salon/releases/download/v1.0.0/SHA256SUMS.txt) · [全部历史版本](https://github.com/Lunkit07/qml-component-salon/releases)
+
+| 分发包类型 | 文件名 | 大小 | 适用场景与特点说明 | 下载直链 |
+| :--- | :--- | :---: | :--- | :---: |
+| **安装版（推荐）** | `qml-component-salon-Setup-1.0.0.exe` | ~31 MB | 按当前用户自动安装至 `%LOCALAPPDATA%\Programs\qml-component-salon`，**无需管理员权限**，可选桌面快捷方式并支持系统「设置 → 应用」标准卸载 | [下载安装版](https://github.com/Lunkit07/qml-component-salon/releases/download/v1.0.0/qml-component-salon-Setup-1.0.0.exe) |
+| **免安装便携版** | `qml-component-salon-Portable-1.0.0.zip` | ~44 MB | 纯绿色免安装压缩包，解压后双击目录内的 `qml-component-salon.exe` 即可直接运行，适合随拷随用 | [下载免安装版](https://github.com/Lunkit07/qml-component-salon/releases/download/v1.0.0/qml-component-salon-Portable-1.0.0.zip) |
+| **完整性校验文件** | `SHA256SUMS.txt` | < 1 KB | 记录上述安装版与免安装版文件的标准 SHA-256 校验值，供下载后核验文件完整性 | [查看校验值](https://github.com/Lunkit07/qml-component-salon/releases/download/v1.0.0/SHA256SUMS.txt) |
+
+1. **安装或解压**：安装版与免安装版均已内置完整的 Qt 6.6.2 模块与 MSVC C++ 运行库；由于尚未加入商业代码签名证书，首次运行如遇 Windows SmartScreen 提示拦截，请点击提示框中的「**更多信息 → 仍要运行**」放行。
+2. **更新与卸载**：安装版升级新版本时可直接运行新版 `Setup.exe` 原地覆盖安装（会自动提示并关闭正在运行的旧进程），卸载可在 Windows「设置 → 应用 → 已安装的应用」或开始菜单完成；免安装版退出程序后直接删除解压目录即可干净卸载。
+3. **本地日志与隐私边界**：纯本地离线运行，无任何后台联网或遥测上报；安装版运行日志保存在 `%LOCALAPPDATA%\Lunkit\qml-component-salon\logs\qml-component-salon.log`，免安装版保存在解压目录下的 `logs\` 文件夹。
+4. **SHA-256 校验（可选）**：下载后可在 PowerShell 中执行 `Get-FileHash .\qml-component-salon-Setup-1.0.0.exe -Algorithm SHA256`，与 `SHA256SUMS.txt` 中的哈希值进行核对。
+
+系统要求：推荐 Windows 10（版本 1903 及以上）/ Windows 11 x64；三维柱状/曲面图与 3D PBR 预览需显卡驱动支持 OpenGL 2.1+（包内已附带 `opengl32sw.dll` 软件渲染兜底）。
 
 ---
 
@@ -31,13 +57,15 @@
 
 ## 二、界面与控件效果预览
 
-### 双模块核心表格控件对比（`SalonQt` vs `SalonFluent`）
+主程序采用清晰的**三色文件夹页签导航**，将 **页签一：`SalonQt`（绿色 · Qt 官方原生）**、**页签二：`SalonFluent`（紫色 · 开源 FluentUI）** 与 **页签三：`LunkitUI`（蓝色 · 个人自研桌面工作台套件）** 同屏组织，点击任意截图可查看高清大图：
 
-| `SalonQt` · Excel 电子表格控件 (`CsExcelTable`) | `SalonFluent` · Fluent 可编辑高级数据表 (`FluSheetTable`) |
-| :---: | :---: |
-| ![CsExcelTable 电子表格控件](docs/screenshots/qt-excel-table.png) | ![FluSheetTable Fluent 数据表控件](docs/screenshots/fluent-sheet-table.png) |
+### 三大模块页签核心表格控件同屏对比（`SalonQt` vs `SalonFluent` vs `LunkitUI`）
 
-### `import SalonQt` —— Qt 官方原生扩展控件精选
+| 页签一：`SalonQt` · Excel 电子表格 (`CsExcelTable`) | 页签二：`SalonFluent` · Fluent 高级数据表 (`FluSheetTable`) | 页签三：`LunkitUI` · 规则配置表与虚拟化表格 (`LkDataTable` / `LkTableView`) |
+| :---: | :---: | :---: |
+| ![CsExcelTable 电子表格控件](docs/screenshots/qt-excel-table.png) | ![FluSheetTable Fluent 数据表控件](docs/screenshots/fluent-sheet-table.png) | ![LkTableViewsPage 规则表与虚拟化表格控件](docs/screenshots/lunkit-table-views.png) |
+
+### 页签一：`import SalonQt` —— Qt 官方原生扩展控件精选
 
 | 2D 统计图表 (`CsChartView`) | 3D 立体柱状与曲面图 (`CsBars3DView`) |
 | :---: | :---: |
@@ -45,7 +73,7 @@
 | **3D PBR 材质与光影预览台 (`CsModel3DViewer`)** | **Qt 6 六套内置控件风格同屏对比 (`CsStyleCompareBoard`)** |
 | ![CsModel3DViewer 3D 材质预览](docs/screenshots/qt-3d-model.png) | ![CsStyleCompareBoard 六套风格对比](docs/screenshots/qt-style-compare.png) |
 
-### `import SalonFluent` —— 开源 FluentUI 现代风格控件精选
+### 页签二：`import SalonFluent` —— 开源 FluentUI 现代风格控件精选
 
 | Chart.js 动态统计图表 (`FluBizChart`) | 双通道高频实时性能监控曲线 (`FluLiveMonitor`) |
 | :---: | :---: |
@@ -53,11 +81,13 @@
 | **二维码 / 验证码 / 防截屏水印 / 轮播 (`FluQrCard` 等)** | **全局亮暗换肤与 1400+ 矢量图标选择器 (`FluThemePanel` / `FluIconPicker`)** |
 | ![FluMediaPage 二维码验证码水印轮播](docs/screenshots/fluent-media-tools.png) | ![FluThemePage 换肤与图标选择器](docs/screenshots/fluent-theme-icons.png) |
 
-### `import LunkitUI.*` —— LunkitUI 专业桌面工作台套件精选
+### 页签三：`import LunkitUI.*` —— LunkitUI 专业桌面工作台套件精选
 
-| 流程节点「上层绑定 ⇄ 手动输入」双模参数行 (`LkUpperInputRow`) | 拼音/简拼模糊高亮搜索下拉与递归过滤多级树 (`LkSearchComboBox` / `LkTreeView`) |
+| 流程节点「上层绑定 ⇄ 手动输入」双模参数行 (`LkUpperInputRow`) | 多选、三级参数级联与拼音/简拼模糊高亮搜索下拉 (`LkCascadeComboBox` / `LkSearchComboBox`) |
 | :---: | :---: |
-| ![LkUpperInputPage 双模参数行](docs/screenshots/lunkit-upper-input.png) | ![LkTreeListViewsPage 多级树与列表](docs/screenshots/lunkit-tree-list.png) |
+| ![LkUpperInputPage 双模参数行](docs/screenshots/lunkit-upper-input.png) | ![LkComboSearchPage 级联与拼音搜索下拉](docs/screenshots/lunkit-combo-search.png) |
+| **折叠抽屉分栏与多条件规则逻辑表达式编辑器 (`LkDrawerRect` / `LkLogicEditor`)** | **支持叶子关键字递归过滤的多级工具树与列表 (`LkTreeView` / `LkListView`)** |
+| ![LkLayoutSettingsPage 抽屉分栏与逻辑表达式编辑器](docs/screenshots/lunkit-layout-logic.png) | ![LkTreeListViewsPage 多级树与列表](docs/screenshots/lunkit-tree-list.png) |
 
 ---
 
@@ -71,7 +101,11 @@ qml-component-salon/
 │   └── screenshots/               # README 控件效果预览高清截图
 ├── src/
 │   ├── main.cpp                   # 演示沙龙主程序入口（日志、CLI 参数、FluentUI / LunkitUI 注册）
-│   └── version.rc                 # Windows EXE 右键「属性 -> 详细信息」版本号与版权配置资源文件
+│   ├── version.h                  # 全局唯一版本号与产品元数据配置（CMake / C++ / RC / 安装包共用）
+│   ├── version.rc                 # Windows EXE 图标与右键「属性 -> 详细信息」资源文件
+│   └── app.ico                    # 多分辨率高清应用程序与安装包图标
+├── packaging/
+│   └── installer.iss              # Inno Setup 6 安装包脚本（当前用户免权限安装 + LZMA2 固实压缩）
 ├── controls/                      # 【核心产出】可被外部项目直接复用的标准 QML 模块
 │   ├── SalonQt/                   # 模块 1：import SalonQt（基于 Qt 官方模块封装）
 │   │   ├── CMakeLists.txt
@@ -97,14 +131,18 @@ qml-component-salon/
 │       ├── License                # FluentUI MIT 许可证原文
 │       ├── THIRD_PARTY_COPYRIGHT.txt
 │       └── src/                   # FluentUI C++/QML 源码（静态库方式编译集成）
+├── .github/
+│   └── workflows/
+│       └── release.yml            # GitHub Actions 云端自动构建与推送 v* 标签自动发布 Release 工作流
 └── .vscode/
     ├── launch.json                # F5 调试配置（qml-component-salon Release）
     ├── tasks.json                 # 全量构建 / 增量构建 / 清理 / 运行任务
     └── scripts/                   # PowerShell 自动化构建与部署脚本
-        ├── env.ps1                # 集中式工具链路径配置（换机仅需修改此文件）
+        ├── env.ps1                # 集中式工具链路径与版本号读取配置（换机仅需修改此文件）
         ├── build.ps1              # CMake 配置 + Ninja 并行编译
         ├── install.ps1            # cmake --install + windeployqt + MSVC CRT 部署
-        └── clean.ps1              # 构建与安装目录清理
+        ├── package.ps1            # 一键生成 Setup.exe 安装包、Portable.zip 免安装包与 SHA256SUMS.txt
+        └── clean.ps1              # 构建、安装与打包目录清理
 ```
 
 ---
@@ -121,7 +159,7 @@ qml-component-salon/
 
 ---
 
-## 五、快速构建与运行
+## 五、快速构建、运行与安装包制作
 
 ### 1. 使用 VSCode 一键构建与运行（推荐）
 
@@ -134,6 +172,7 @@ qml-component-salon/
    - **`构建: 全量构建 (Release)`**：清空 `build-ninja/release` 与 `install/ninja-release`，完整执行配置、编译、安装及 `windeployqt` 依赖打包。
    - **`构建: 清理 (Release)`**：清理 Release 构建缓存与安装产物。
    - **`运行: qml-component-salon (Release)`**：增量构建后直接运行独立部署包 `install/ninja-release/bin/qml-component-salon.exe`（不挂载调试器）。
+   - **`打包: 生成发布安装包 (Release)`**：全量构建并一键在 `dist/` 目录产出 `Setup.exe` 安装版、`Portable.zip` 免安装版与 `SHA256SUMS.txt`。
 
 ### 2. 使用命令行（CMake + Ninja）构建
 
@@ -159,10 +198,29 @@ cmake --install build-ninja/release
 
 | 参数 | 示例 | 说明 |
 | --- | --- | --- |
+| `--version` / `-v` | `--version` | 输出当前程序版本号（与 `src/version.h` 及安装包版本严格一致） |
 | `--page <相对路径>` | `--page pages/qt/ExcelTablePage.qml` | 启动后自动切换到对应模块页签并打开指定演示页 |
 | `--quit-after <毫秒>` | `--quit-after 3000` | 启动指定毫秒数后自动退出程序 |
 | `--screenshot <PNG路径>` | `--screenshot ./preview.png` | 配合 `--quit-after` 在退出前将主窗口画面保存为 PNG |
-| `--log <文件路径>` | `--log ./run.log` | 指定日志输出路径（默认输出至 `<exe目录>/logs/qml-component-salon.log`） |
+| `--log <文件路径>` | `--log ./run.log` | 指定日志输出路径（便携版默认 `<exe目录>/logs/`，安装版默认 `%LOCALAPPDATA%/Lunkit/qml-component-salon/logs/`） |
+
+### 4. 一键制作发布安装包（`Setup.exe` + `Portable.zip`）
+
+打包依赖 **Inno Setup 6**（可通过 `winget install --id JRSoftware.InnoSetup -e` 安装），执行以下命令（或在 VSCode 中运行任务 `打包: 生成发布安装包 (Release)`）：
+
+```powershell
+pwsh -NoProfile -ExecutionPolicy Bypass -File .\.vscode\scripts\package.ps1
+```
+
+打包完成后将在 `dist/` 目录下生成可直接上传至 GitHub Releases 的三个标准发布文件：
+
+- `qml-component-salon-Setup-1.0.0.exe`（Inno Setup 单文件安装包，LZMA2 极限压缩）
+- `qml-component-salon-Portable-1.0.0.zip`（免安装绿色压缩包，内含 `portable.flag`）
+- `SHA256SUMS.txt`（所有发布文件的 SHA-256 哈希清单）
+
+> **版本升级与自动发版说明**：全工程采用单一版本源，后续发布新版本只需修改 [`src/version.h`](src/version.h) 中的 `APP_VER_MAJOR / MINOR / PATCH`（并同步更新 README 下载链接版本号）：
+> - **本地发版**：运行 `package.ps1` 一键生成 `dist/` 下的三个文件并上传至 GitHub Releases。
+> - **云端自动发版**：推送匹配的 Git 标签（如 `git tag v1.0.0 && git push origin v1.0.0`），[`.github/workflows/release.yml`](.github/workflows/release.yml) 会自动在云端完成 Qt 6.6.2 编译、打包并创建附带全部安装包的 GitHub Release。
 
 ---
 

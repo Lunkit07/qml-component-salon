@@ -51,4 +51,10 @@ foreach ($dllName in $Vs2019CrtNames) {
     if ($Force -or -not (Test-Path -LiteralPath $dst)) { Copy-Item -LiteralPath $src -Destination $dst -Force }
 }
 
+# 本地开发/便携目录标记文件（使日志默认输出到当前 bin/logs；制作安装版 Setup.exe 时自动排除此标记）
+$portableFlag = Join-Path "$installDir\bin" "portable.flag"
+if (-not (Test-Path -LiteralPath $portableFlag)) {
+    New-Item -ItemType File -Path $portableFlag -Force | Out-Null
+}
+
 Write-Host "Install complete: $appExe" -ForegroundColor Green

@@ -4,18 +4,23 @@
 //   --page <相对路径>      启动后直接打开指定演示页，例如 QtControls/ButtonsDemo.qml
 //   --quit-after <毫秒>    指定时间后自动退出
 //   --screenshot <文件>    退出前把主窗口截图保存为 PNG
-//   --log <文件>           日志输出文件（默认 <exe目录>/logs/qml-component-salon.log）
+//   --log <文件>           日志输出文件（便携版默认 <exe目录>/logs/，安装版默认 %LOCALAPPDATA%/Lunkit/qml-component-salon/logs/）
+
+#include "version.h"
 
 #include <QApplication>
 #include <QCommandLineParser>
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
+#include <QIcon>
 #include <QMutex>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickStyle>
 #include <QQuickWindow>
+#include <QStandardPaths>
 #include <QTextStream>
 #include <QTimer>
 #include <QtQml/qqmlextensionplugin.h>
@@ -69,12 +74,15 @@ int main(int argc, char *argv[])
     QQuickWindow::setGraphicsApi(QSGRendererInterface::OpenGL);
 
     QApplication app(argc, argv);
-    QApplication::setApplicationName(QStringLiteral("qml-component-salon"));
-    QApplication::setOrganizationName(QStringLiteral("Lunkit"));
-    QApplication::setApplicationDisplayName(QStringLiteral("qml-component-salon · 控件效果演示"));
+    QApplication::setApplicationName(QStringLiteral(APP_PRODUCT_NAME));
+    QApplication::setApplicationVersion(QStringLiteral(APP_VERSION_STR));
+    QApplication::setOrganizationName(QStringLiteral(APP_COMPANY_NAME));
+    QApplication::setApplicationDisplayName(QStringLiteral("qml-component-salon v" APP_VERSION_STR " · 控件效果演示"));
+    app.setWindowIcon(QIcon(QStringLiteral(":/salon_app/app.ico")));
 
     QCommandLineParser parser;
     parser.addHelpOption();
+    parser.addVersionOption();
     QCommandLineOption pageOpt(QStringLiteral("page"), QStringLiteral("startup page"), QStringLiteral("qml"));
     QCommandLineOption quitOpt(QStringLiteral("quit-after"), QStringLiteral("auto quit ms"), QStringLiteral("ms"));
     QCommandLineOption shotOpt(QStringLiteral("screenshot"), QStringLiteral("screenshot png"), QStringLiteral("file"));
@@ -84,11 +92,27 @@ int main(int argc, char *argv[])
 
     QString logPath = parser.value(logOpt);
     if (logPath.isEmpty()) {
-        QDir().mkpath(QCoreApplication::applicationDirPath() + QStringLiteral("/logs"));
-        logPath = QCoreApplication::applicationDirPath() + QStringLiteral("/logs/qml-component-salon.log");
+        const QString appDir = QCoreApplication::applicationDirPath();
+        const bool isPortable = QFileInfo::exists(appDir + QStringLiteral("/portable.flag"));
+        auto openLogInDir = [](const QString &baseDir) -> bool {
+            const QString logsDir = baseDir + QStringLiteral("/logs");
+            if (!QDir().mkpath(logsDir))
+                return false;
+            g_logFile.setFileName(logsDir + QStringLiteral("/qml-component-salon.log"));
+            return g_logFile.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text);
+        };
+        bool opened = false;
+        if (isPortable)
+            opened = openLogInDir(appDir);
+        if (!opened) {
+            const QString localDataDir = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
+            openLogInDir(localDataDir.isEmpty() ? QDir::tempPath() : localDataDir);
+        }
+    } else {
+        QDir().mkpath(QFileInfo(logPath).absolutePath());
+        g_logFile.setFileName(logPath);
+        g_logFile.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text);
     }
-    g_logFile.setFileName(logPath);
-    g_logFile.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text);
     qInstallMessageHandler(messageHandler);
 
     QQmlApplicationEngine engine;

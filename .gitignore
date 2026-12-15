@@ -1,7 +1,8 @@
-# 构建 / 安装产物
+# 构建 / 安装 / 打包发布产物
 build-ninja/
 build-clangd/
 install/
+dist/
 .cache/
 *.user
 # FluentUI 配置时生成的翻译文件

@@ -1,6 +1,25 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(qml-component-salon VERSION 1.0.0 LANGUAGES C CXX)
+# 从 src/version.h 自动同步工程版本号（单一数据源），确保 CMake / C++ / RC / 安装包版本号严格一致
+set(_SALON_VERSION "1.0.0")
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/version.h")
+    file(READ "${CMAKE_CURRENT_SOURCE_DIR}/src/version.h" _salon_ver_header)
+    string(REGEX MATCH "#define[ \t]+APP_VER_MAJOR[ \t]+([0-9]+)" _ "${_salon_ver_header}")
+    set(_v_major "${CMAKE_MATCH_1}")
+    string(REGEX MATCH "#define[ \t]+APP_VER_MINOR[ \t]+([0-9]+)" _ "${_salon_ver_header}")
+    set(_v_minor "${CMAKE_MATCH_1}")
+    string(REGEX MATCH "#define[ \t]+APP_VER_PATCH[ \t]+([0-9]+)" _ "${_salon_ver_header}")
+    set(_v_patch "${CMAKE_MATCH_1}")
+    if(NOT "${_v_major}" STREQUAL "" AND NOT "${_v_minor}" STREQUAL "" AND NOT "${_v_patch}" STREQUAL "")
+        set(_SALON_VERSION "${_v_major}.${_v_minor}.${_v_patch}")
+    endif()
+endif()
+
+project(qml-component-salon VERSION ${_SALON_VERSION} LANGUAGES C CXX)
+
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/version.h")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/version.h")
+endif()
 
 # ============================================================
 # qml-component-salon —— 可直接 import 复用的 QML 控件库 + 交互演示沙龙
@@ -87,10 +106,18 @@ if(COMPONENT_SALON_BUILD_GALLERY)
 
     qt_add_executable(ComponentSalon WIN32
         src/main.cpp
+        src/version.h
         ${GALLERY_WIN_RC}
     )
     set_target_properties(ComponentSalon PROPERTIES
         OUTPUT_NAME "qml-component-salon"
+    )
+
+    qt_add_resources(ComponentSalon "salon_app_assets"
+        PREFIX "/salon_app"
+        BASE "src"
+        FILES
+            src/app.ico
     )
 
     file(GLOB_RECURSE GALLERY_QML_FILES CONFIGURE_DEPENDS

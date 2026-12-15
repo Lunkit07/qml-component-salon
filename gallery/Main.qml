@@ -11,7 +11,7 @@ ApplicationWindow {
     minimumWidth: 1120
     minimumHeight: 720
     visible: true
-    title: "qml-component-salon · QML 可复用控件库与交互演示 - Qt 6.6.2"
+    title: "qml-component-salon v" + Qt.application.version + " · QML 可复用控件库与交互演示 - Qt 6.6.2"
     color: "#f4f6fa"
 
     // ---------------- Tab 1：SalonQt 模块控件清单（均通过 import SalonQt 引入） ----------------
@@ -152,7 +152,7 @@ ApplicationWindow {
                 }
                 Item { Layout.fillWidth: true }
                 Label {
-                    text: "Qt 6.6.2 · MSVC2019 x64"
+                    text: "v" + Qt.application.version + " · Qt 6.6.2 · MSVC2019 x64"
                     color: "#cbd5e1"
                     font.family: "Consolas"
                     font.pixelSize: 12
