@@ -19,13 +19,14 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install Qt 6.6.2 (MSVC 2019 x64)
+        id: install-qt
         uses: jurplel/install-qt-action@v4
         with:
           version: '6.6.2'
           host: 'windows'
           target: 'desktop'
           arch: 'win64_msvc2019_64'
-          modules: 'qtcharts qtdatavis3d qtquick3d qt5compat qtshadertools qttools'
+          modules: 'qtcharts qtdatavis3d qtquick3d qt5compat qtshadertools'
           cache: true
 
       - name: Ensure Inno Setup 6 is available
@@ -37,6 +38,8 @@ jobs:
 
       - name: Build & Package (Setup.exe + Portable.zip + SHA256SUMS.txt)
         shell: pwsh
+        env:
+          CS_QT_DIR: ${{ steps.install-qt.outputs.qt-root-dir }}
         run: |
           & ".\.vscode\scripts\package.ps1"
 

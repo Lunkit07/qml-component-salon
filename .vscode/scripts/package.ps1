@@ -117,7 +117,7 @@ Get-ChildItem -LiteralPath $binDir -Force |
 New-Item -ItemType File -Path "$portableFolder\portable.flag" -Force | Out-Null
 
 $zipPath = "$distDir\$AppName-Portable-$Version.zip"
-if (Test-Path -LiteralPath $SevenZip) {
+if ($SevenZip -and (Test-Path -LiteralPath $SevenZip)) {
     Push-Location $stageRoot
     try {
         & $SevenZip a -tzip -mx=9 "$zipPath" "$AppName-$Version" | Out-Host
